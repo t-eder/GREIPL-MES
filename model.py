@@ -1,6 +1,7 @@
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 import os
+from datetime import datetime
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///Databank.db'
@@ -85,3 +86,19 @@ class ProgrammierListe(db.Model):
     Done_date = db.Column(db.String(10), nullable=True, default="Offen")
     FA_start = db.Column(db.String(15), nullable=True, default="Kein FA")
     PFAD = db.Column(db.String(256), nullable=True, default="")
+
+
+class Feinplanung(db.Model):
+    """Feinplanung: Stunden je Auftrag (FA), PmNr und Kalenderwoche."""
+    __tablename__ = 'Feinplanung'
+    id = db.Column(db.Integer, primary_key=True)
+    fa_nr = db.Column(db.String(20), nullable=False, index=True)
+    pmnr = db.Column(db.String(20), nullable=False)
+    jahr = db.Column(db.Integer, nullable=False)
+    kw = db.Column(db.Integer, nullable=False)
+    stunden = db.Column(db.Float, nullable=False, default=0.0)
+    bearbeiter = db.Column(db.String(50), nullable=True, default='')
+    geaendert = db.Column(db.DateTime, nullable=True, default=datetime.now)
+    __table_args__ = (
+        db.UniqueConstraint('fa_nr', 'pmnr', 'jahr', 'kw', name='uq_feinplanung_fa_pmnr_kw'),
+    )

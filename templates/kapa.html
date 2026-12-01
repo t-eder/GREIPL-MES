@@ -311,7 +311,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 18px;
-            padding: 14px 18px;
+            padding: 6px 18px;
             background: var(--planner-navy);
             color: white;
         }
@@ -442,7 +442,7 @@
 
         .weekly-table {
             width: 100%;
-            min-width: 1175px;
+            min-width: 1390px;
             table-layout: fixed;
             border-collapse: separate;
             border-spacing: 0;
@@ -451,11 +451,11 @@
 
         .weekly-table col.col-status { width: 58px; }
         .weekly-table col.col-project { width: 150px; }
-        .weekly-table col.col-order { width: 115px; }
+        .weekly-table col.col-order { width: 185px; }
         .weekly-table col.col-part { width: 125px; }
         .weekly-table col.col-description { width: 220px; }
         .weekly-table col.col-quantity { width: 75px; }
-        .weekly-table col.col-comment { width: 180px; }
+        .weekly-table col.col-comment { width: 280px; }
         .weekly-table col.col-team { width: 108px; }
 
         .weekly-table th,
@@ -541,51 +541,16 @@
             box-shadow: 5px 0 8px -8px rgba(11, 41, 69, 0.45);
         }
 
-        .weekly-table tbody tr:not(.project-row) td:nth-child(-n+8) {
+        .weekly-table tbody tr:not(.project-row) td:nth-child(-n+7) {
             background: #ffffff;
         }
 
-        .weekly-table tbody tr.project-row td:nth-child(-n+8) {
+        .weekly-table tbody tr.project-row td:nth-child(-n+7) {
             background: #eaf3f8;
         }
 
-        .weekly-table tbody tr.project-detail td:nth-child(-n+8) {
+        .weekly-table tbody tr.project-detail td:nth-child(-n+7) {
             background: #fbfdfe;
-        }
-
-        /* Projektzeilen verwenden für FA, GREIPL-Nr und Bezeichnung eine gemeinsame
-           Zelle (colspan=3) und benötigen deshalb eigene Sticky-Positionen. */
-        .weekly-table tbody tr.project-row td:nth-child(1) {
-            left: 0;
-            width: 58px;
-            min-width: 58px;
-            max-width: 58px;
-            z-index: 5;
-        }
-
-        .weekly-table tbody tr.project-row td:nth-child(2) {
-            left: 58px;
-            width: 150px;
-            min-width: 150px;
-            max-width: 150px;
-            z-index: 5;
-        }
-
-        .weekly-table tbody tr.project-row td:nth-child(3) {
-            left: 208px;
-            width: 460px;
-            min-width: 460px;
-            max-width: 460px;
-            z-index: 5;
-        }
-
-        .weekly-table tbody tr.project-row td:nth-child(4) {
-            left: 668px;
-            width: 180px;
-            min-width: 180px;
-            max-width: 180px;
-            z-index: 5;
-            box-shadow: 5px 0 8px -8px rgba(11, 41, 69, 0.45);
         }
 
         .weekly-table th.team-header {
@@ -659,6 +624,8 @@
             text-align: left;
         }
 
+        .weekly-table .project-row .project-toggle { font-weight: inherit; }
+
         .project-toggle:hover,
         .project-toggle:focus-visible {
             color: var(--planner-navy);
@@ -688,8 +655,18 @@
             background: #f3f9fc;
         }
 
+        .editor-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 4px; border: 1px solid var(--planner-line); border-bottom: none; border-radius: 5px 5px 0 0; background: #f4f6f9; }
+        .editor-toolbar button { width: auto; margin: 0; min-width: 30px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #172b3a; font: inherit; font-size: .92rem; cursor: pointer; }
+        .editor-toolbar button:hover { background: #e3e9f1; border-color: #c9d1dc; }
+        .editor-toolbar button.is-active { background: #d7e6f7; border-color: #8fb3de; }
+        .editor-toolbar button:focus-visible, .editor-color:focus-within { outline: 2px solid #2f6fb3; outline-offset: 1px; }
+        .editor-toolbar-sep { width: 1px; height: 20px; margin: 0 4px; background: #c9d1dc; }
+        .editor-color { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; border-radius: 4px; cursor: pointer; }
+        .editor-color:hover { background: #e3e9f1; }
+        .editor-color span { font-weight: 700; line-height: 1; padding-bottom: 2px; border-bottom: 3px solid #c00000; }
+        .editor-color input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; border: 0; padding: 0; }
         .comment-cell {
-            width: 180px;
+            width: 280px;
             min-width: 0;
             max-width: none;
             color: #425767;
@@ -747,14 +724,21 @@
             display: block;
             width: 100%;
             min-height: 130px;
-            resize: vertical;
+            max-height: 45vh;
+            overflow: auto;
             box-sizing: border-box;
             padding: 10px;
             border: 1px solid var(--planner-line);
-            border-radius: 5px;
+            border-radius: 0 0 5px 5px;
+            background: #fff;
             color: #172b3a;
             font: inherit;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+            outline: none;
         }
+        #weeklyCommentInput:focus { border-color: #2f6fb3; box-shadow: 0 0 0 2px rgba(47, 111, 179, .15); }
+        #weeklyCommentInput:empty::before { content: attr(data-placeholder); color: #8b9aa6; }
 
         .weekly-comment-actions {
             display: flex;
@@ -808,8 +792,8 @@
 
         .week-slice {
             display: inline-block;
-            margin-left: 6px;
-            padding: 3px 7px;
+            margin-left: 4px;
+            padding: 2px 6px;
             border: 1px solid #8eb4cf;
             border-radius: 999px;
             background: #dceef8;
@@ -829,6 +813,17 @@
         .weekly-table .pm-cell {
             white-space: nowrap;
             color: #425767;
+        }
+
+        .weekly-table tr.week-total-row th {
+            position: static !important;
+            background: var(--planner-navy) !important;
+            color: #ffffff !important;
+            border-bottom: 1px solid rgba(255, 255, 255, .18);
+            text-align: center;
+            font-size: .9rem;
+            font-weight: 800;
+            padding: 4px 6px;
         }
 
         .team-load-cell {
@@ -913,7 +908,8 @@
     <div class="planner-heading">
         <div>
             <h1 id="planning-title">Kapazitätsplanung</h1>
-            <p>Wochenplanung für fünf Produktionsteams · Zeitraum: sechs Wochen zurück und sechs Wochen voraus</p>
+            <p>Wochenplanung für fünf Produktionsteams</p>
+            <p><a href="/kapa/pmnr">PmNr-Zuordnung (Admin)</a> · Zeitraum: sechs Wochen zurück und sechs Wochen voraus</p>
         </div>
         <div class="planner-toolbar">
             <details class="project-selector">
@@ -930,7 +926,7 @@
                                 <span>{{ project_number }}</span>
                             </label>
                         {% endfor %}
-                        <p class="project-hint">Ausgewählte Projekte werden je Kalenderwoche zu einer Zeile zusammengefasst. Die Einzelaufträge können aufgeklappt werden.</p>
+                        <p class="project-hint">Projekte mit gesetztem Haken „Als Projekt planen“ werden je Kalenderwoche zu einer Zeile zusammengefasst. Sonst bleiben alle FA einzeln.</p>
                     {% else %}
                         <p class="project-hint">Für den aktuellen Planungshorizont wurden keine Projektnummern gefunden.</p>
                     {% endif %}
@@ -950,31 +946,9 @@
                  data-current-week="{{ 'true' if week.year == current_year and week.week == current_week else 'false' }}">
             <div class="week-heading">
                 <div>
-                    <h2>{{ week.label }} <small>{{ week.year }} · {{ week.date_range }}</small></h2>
+                    {% if week.is_backlog %}<h2>{{ week.label }} <small>Alle älteren Wochen zusammengefasst</small></h2>{% else %}<h2>{{ week.label }} <small>{{ week.year }} · {{ week.date_range }}</small></h2>{% endif %}
                 </div>
                 <span class="current-badge">Aktuelle Woche</span>
-            </div>
-
-            <div class="team-summary" aria-label="Kapazitätsübersicht {{ week.label }}">
-                {% for team in teams %}
-                    {% set metric = week.metrics[team] %}
-                    <div class="team-card status-{{ metric.status }}">
-                        <div class="team-card-head">
-                            <span>{{ team }}</span>
-                            <span>{{ metric.utilisation|round(0)|int }} %</span>
-                        </div>
-                        <div class="team-card-values">
-                            <span><strong>{{ metric.load_hours|round(1) }}</strong> h Bedarf</span>
-                            <span>{{ metric.capacity_hours|round(1) }} h Kapazität</span>
-                        </div>
-                        <div class="capacity-bar" role="progressbar"
-                             aria-label="Auslastung {{ team }}"
-                             aria-valuemin="0" aria-valuemax="100"
-                             aria-valuenow="{{ metric.utilisation|round(0)|int }}">
-                            <span style="width: {{ metric.utilisation_width }}%;"></span>
-                        </div>
-                    </div>
-                {% endfor %}
             </div>
 
             {% if week.jobs %}
@@ -991,6 +965,13 @@
                             {% for team in teams %}<col class="col-team">{% endfor %}
                         </colgroup>
                         <thead>
+                            <tr class="week-total-row">
+                                <th scope="row" colspan="7"></th>
+                                {% for team in teams %}
+                                    {% set team_sum = week.team_hours.get(team, 0) %}
+                                    <th scope="col" class="week-total-cell">{% if team_sum > 0 %}{{ '%.1f'|format(team_sum) }}{% else %}—{% endif %}</th>
+                                {% endfor %}
+                            </tr>
                             <tr>
                                 <th scope="col">Stat</th>
                                 <th scope="col">Projektnummer</th>
@@ -1008,16 +989,16 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for project in week.project_groups if project.AuftragAnzahl > 1 %}
+                            {% for project in week.project_groups %}
                                 <tr class="project-row" data-project="{{ project.Projekt }}">
                                     <td class="status-cell">{{ project.Zustand }}</td>
-                                    <td class="project-cell">
-                                        <button type="button" class="project-toggle" aria-expanded="false" data-project="{{ project.Projekt }}">▸ {{ project.Projekt }}</button>
-                                        <small>{{ project.AuftragAnzahl }} Einzelaufträge</small>
-                                    </td>
-                                    <td colspan="3" class="project-description">{{ project.jobs[0].Bez }}</td>
-                                    <td class="number-cell">—</td>
-                                    <td class="comment-cell comment-empty">—</td>
+                                    <td><button type="button" class="project-toggle" aria-expanded="false" data-project="{{ project.Projekt }}">▸ {{ project.Projekt }}</button></td>
+                                    {% set fa_count = project.FaGesamt|default(project.AuftragAnzahl) %}
+                                    <td class="order-cell" title="Projekt {{ project.Projekt }}">{{ fa_count }} {{ 'Einzelauftrag' if fa_count == 1 else 'Einzelaufträge' }}<button type="button" class="fp-fine-btn" data-fa="PROJ:{{ project.Projekt }}" data-teil="" data-bez="{{ fa_count }} Einzelaufträge" data-pmnrs="{{ project.PmNrAlle|default([])|join(',') }}" title="Projektplanung" aria-label="Projektplanung für {{ project.Projekt }}"><img src="{{ url_for('static', filename='calender.png') }}" width="10" height="10" alt="" onerror="this.replaceWith(document.createTextNode('📅'))"></button>{% if project.Wochenanzahl|default(1) > 1 %}<small class="week-slice" title="Woche {{ project.Wochenindex }} von {{ project.Wochenanzahl }}">{{ project.Wochenindex }}/{{ project.Wochenanzahl }}</small>{% endif %}</td>
+                                    <td>—</td>
+                                    <td>{{ project.ProjektBezeichnung or '—' }}</td>
+                                    <td class="number-cell">{{ project.Menge|round(0)|int }}</td>
+                                    <td class="comment-cell{% if not project.ProjektKommentar %} comment-empty{% endif %}" data-projekt="{{ project.Projekt }}" data-raw="{{ project.ProjektKommentar or '' }}" title="Doppelklick zum Bearbeiten">{% if project.ProjektKommentar %}{{ project.ProjektKommentar|fmt_comment }}{% else %}Doppelklick zum Bearbeiten{% endif %}</td>
                                     {% for team in teams %}
                                         {% set team_load = project.TeamLoads[team] %}
                                         {% if team_load.minutes > 0 %}
@@ -1038,13 +1019,13 @@
                                         <td>{{ job.Teil }}</td>
                                         <td>{{ job.Bez }}</td>
                                         <td class="number-cell">{{ job.Mng|round(0)|int }}</td>
-                                        <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" title="Doppelklick zum Bearbeiten">{{ job.Kommentar or 'Doppelklick zum Bearbeiten' }}</td>
+                                        <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" data-raw="{{ job.Kommentar or '' }}" title="Doppelklick zum Bearbeiten">{% if job.Kommentar %}{{ job.Kommentar|fmt_comment }}{% else %}Doppelklick zum Bearbeiten{% endif %}</td>
                                         {% for team in teams %}
                                             {% set team_load = job.TeamLoads[team] %}
                                             {% if team_load.minutes > 0 %}
                                                 <td class="team-load-cell assigned">
                                                     <strong>{{ team_load.hours|round(1) }} h</strong>
-                                                    <small>{{ team_load.pmnrs|join(', ') }}</small>
+                                                    <small>{{ team_load.pmnrs|join(', ') }}</small>{% for step in job.Arbeitsgaenge|default([]) if step.pmnr in team_load.pmnrs %}{% set z = step.zustand|int(0) %}<span class="step-chip{% if 10 <= z <= 40 %} st-open{% elif z == 50 %} st-progress{% elif z == 60 %} st-done{% endif %}" title="Arbeitsgang Status {{ step.zustand }}, PmNr {{ step.pmnr }}">{{ step.zustand }}</span>{% endfor %}
                                                 </td>
                                             {% else %}
                                                 <td class="team-load-cell">—</td>
@@ -1058,18 +1039,18 @@
                             {% for job in week.normal_jobs %}
                                 <tr class="job-row single-project-row" data-project="{{ job.Projekt }}">
                                     <td class="status-cell">{{ job.Zustand }}</td>
-                                    <td>{{ job.Projekt }}</td>
-                                    <td class="order-cell" title="Auftrag {{ job.Auftrag }}">{{ job.Auftrag }}{% if job.Wochenanzahl|default(1) > 1 %}<small class="week-slice" title="Woche {{ job.Wochenindex }} von {{ job.Wochenanzahl }}">{{ job.Wochenindex }}/{{ job.Wochenanzahl }}</small>{% endif %}</td>
+                                    <td>{{ job.Projekt }}{% if job.ProjektAnzahl|default(0) > 1 %} <small class="project-count">({{ job.ProjektAnzahl }} FAs)</small>{% endif %}</td>
+                                    <td class="order-cell" title="Auftrag {{ job.Auftrag }}">{{ job.Auftrag }}<button type="button" class="fp-fine-btn" data-fa="{{ job.FeinKey|default(job.Auftrag) }}" data-teil="{{ job.Teil }}" data-bez="{{ job.Bez }}" data-pmnrs="{{ job.PmNrAlle|default([])|join(',') }}" title="Feinplanung" aria-label="Feinplanung für Auftrag {{ job.Auftrag }}"><img src="{{ url_for('static', filename='calender.png') }}" width="10" height="10" alt="" onerror="this.replaceWith(document.createTextNode('📅'))"></button>{% if job.Wochenanzahl|default(1) > 1 %}<small class="week-slice" title="Woche {{ job.Wochenindex }} von {{ job.Wochenanzahl }}">{{ job.Wochenindex }}/{{ job.Wochenanzahl }}</small>{% endif %}</td>
                                     <td>{{ job.Teil }}</td>
                                     <td>{{ job.Bez }}</td>
                                     <td class="number-cell">{{ job.Mng|round(0)|int }}</td>
-                                    <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" title="Doppelklick zum Bearbeiten">{{ job.Kommentar or 'Doppelklick zum Bearbeiten' }}</td>
+                                    <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" data-raw="{{ job.Kommentar or '' }}" title="Doppelklick zum Bearbeiten">{% if job.Kommentar %}{{ job.Kommentar|fmt_comment }}{% else %}Doppelklick zum Bearbeiten{% endif %}</td>
                                     {% for team in teams %}
                                         {% set team_load = job.TeamLoads[team] %}
                                         {% if team_load.minutes > 0 %}
                                             <td class="team-load-cell assigned">
                                                 <strong>{{ team_load.hours|round(1) }} h</strong>
-                                                <small>{{ team_load.pmnrs|join(', ') }}</small>
+                                                <small>{{ team_load.pmnrs|join(', ') }}</small>{% for step in job.Arbeitsgaenge|default([]) if step.pmnr in team_load.pmnrs %}{% set z = step.zustand|int(0) %}<span class="step-chip{% if 10 <= z <= 40 %} st-open{% elif z == 50 %} st-progress{% elif z == 60 %} st-done{% endif %}" title="Arbeitsgang Status {{ step.zustand }}, PmNr {{ step.pmnr }}">{{ step.zustand }}</span>{% endfor %}
                                             </td>
                                         {% else %}
                                             <td class="team-load-cell">—</td>
@@ -1081,18 +1062,18 @@
                             {% for job in week.jobs if not job.Projekt %}
                                 <tr class="job-row">
                                     <td class="status-cell">{{ job.Zustand }}</td>
-                                    <td>{{ job.Projekt or '—' }}</td>
-                                    <td class="order-cell" title="Auftrag {{ job.Auftrag }}">{{ job.Auftrag }}{% if job.Wochenanzahl|default(1) > 1 %}<small class="week-slice" title="Woche {{ job.Wochenindex }} von {{ job.Wochenanzahl }}">{{ job.Wochenindex }}/{{ job.Wochenanzahl }}</small>{% endif %}</td>
+                                    <td>{{ job.Projekt or '—' }}{% if job.ProjektAnzahl|default(0) > 1 %} <small class="project-count">({{ job.ProjektAnzahl }} FAs)</small>{% endif %}</td>
+                                    <td class="order-cell" title="Auftrag {{ job.Auftrag }}">{{ job.Auftrag }}<button type="button" class="fp-fine-btn" data-fa="{{ job.FeinKey|default(job.Auftrag) }}" data-teil="{{ job.Teil }}" data-bez="{{ job.Bez }}" data-pmnrs="{{ job.PmNrAlle|default([])|join(',') }}" title="Feinplanung" aria-label="Feinplanung für Auftrag {{ job.Auftrag }}"><img src="{{ url_for('static', filename='calender.png') }}" width="10" height="10" alt="" onerror="this.replaceWith(document.createTextNode('📅'))"></button>{% if job.Wochenanzahl|default(1) > 1 %}<small class="week-slice" title="Woche {{ job.Wochenindex }} von {{ job.Wochenanzahl }}">{{ job.Wochenindex }}/{{ job.Wochenanzahl }}</small>{% endif %}</td>
                                     <td>{{ job.Teil }}</td>
                                     <td>{{ job.Bez }}</td>
                                     <td class="number-cell">{{ job.Mng|round(0)|int }}</td>
-                                    <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" title="Doppelklick zum Bearbeiten">{{ job.Kommentar or 'Doppelklick zum Bearbeiten' }}</td>
+                                    <td class="comment-cell{% if not job.Kommentar %} comment-empty{% endif %}" data-auftrag="{{ job.Auftrag }}" data-raw="{{ job.Kommentar or '' }}" title="Doppelklick zum Bearbeiten">{% if job.Kommentar %}{{ job.Kommentar|fmt_comment }}{% else %}Doppelklick zum Bearbeiten{% endif %}</td>
                                     {% for team in teams %}
                                         {% set team_load = job.TeamLoads[team] %}
                                         {% if team_load.minutes > 0 %}
                                             <td class="team-load-cell assigned">
                                                 <strong>{{ team_load.hours|round(1) }} h</strong>
-                                                <small>{{ team_load.pmnrs|join(', ') }}</small>
+                                                <small>{{ team_load.pmnrs|join(', ') }}</small>{% for step in job.Arbeitsgaenge|default([]) if step.pmnr in team_load.pmnrs %}{% set z = step.zustand|int(0) %}<span class="step-chip{% if 10 <= z <= 40 %} st-open{% elif z == 50 %} st-progress{% elif z == 60 %} st-done{% endif %}" title="Arbeitsgang Status {{ step.zustand }}, PmNr {{ step.pmnr }}">{{ step.zustand }}</span>{% endfor %}
                                             </td>
                                         {% else %}
                                             <td class="team-load-cell">—</td>
@@ -1103,19 +1084,348 @@
                         </tbody>
                     </table>
                 </div>
-                {% if week.unassigned_hours > 0 %}
-                    <p class="unassigned-note">
-                        Hinweis: {{ week.unassigned_hours|round(1) }} h konnten keiner der fünf Teamzuordnungen zugeordnet werden.
-                        {% if week.unassigned_pmnrs %}
-                            Betroffene PmNr: <strong>{{ week.unassigned_pmnrs|join(', ') }}</strong>.
-                        {% endif %}
-                    </p>
-                {% endif %}
             {% else %}
                 <p class="empty-week">Für diese Woche sind keine Aufträge im gewählten Statusbereich vorhanden.</p>
             {% endif %}
         </section>
     {% endfor %}
+<style>
+.fp-fine-btn { margin-left: 4px; border: 1px solid #d9dde5; background: #fff; border-radius: 3px; cursor: pointer; padding: 2px; width: 16px; height: 16px; min-width: 16px; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; line-height: 0; }
+.fp-fine-btn img { width: 10px; height: 10px; display: block; }
+.fp-fine-btn:focus-visible, .fp-modal button:focus-visible, .fp-modal input:focus-visible { outline: 3px solid #9cc1f5; outline-offset: 2px; }
+.fp-modal[hidden] { display: none !important; }
+.fp-modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.fp-dialog { background: #fff; border-radius: 8px; max-width: 960px; width: calc(100% - 32px); max-height: 88vh; display: flex; flex-direction: column; color: #1d2330; }
+.fp-head, .fp-foot, .fp-toolbar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+.fp-head { justify-content: space-between; border-bottom: 1px solid #d9dde5; }
+.fp-toolbar { flex-wrap: wrap; border-bottom: 1px solid #d9dde5; }
+.fp-foot { justify-content: flex-end; border-top: 1px solid #d9dde5; flex-wrap: wrap; }
+.fp-head h2 { margin: 0; font-size: 1.1rem; }
+.fp-titles { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fp-sub { color: #5b6475; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fp-hint { color: #5b6475; font-size: .9rem; }
+.fp-body { overflow: auto; padding: 0 16px 8px; }
+.fp-table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+.fp-table th, .fp-table td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; white-space: nowrap; }
+.fp-table thead th { background: #eef1f6; font-size: .8rem; vertical-align: bottom; }
+.fp-table thead small { font-weight: normal; color: #5b6475; }
+.fp-table tfoot th, .fp-table tfoot td { border-top: 2px solid #d9dde5; font-weight: 600; }
+.fp-table tbody th { font-weight: 600; background: #fafbfc; }
+.fp-table input { width: 80px; padding: 4px 6px; }
+.fp-na { text-align: center; color: #9aa3b2; }
+.fp-warn { color: #9a6200; }
+.fp-ok { color: #1e7b44; }
+.fp-modal button { font: inherit !important; padding: 6px 12px !important; border: 1px solid #b8c0cc !important; border-radius: 6px !important; background-color: #f3f5f8 !important; color: #1d2330 !important; cursor: pointer; line-height: 1.3; text-transform: none; letter-spacing: normal; }
+.fp-modal button.fp-primary { background-color: #1f5fbf !important; border-color: #1f5fbf !important; color: #ffffff !important; }
+.fp-modal button.fp-small { padding: 3px 8px !important; font-size: 12px !important; }
+.fp-modal #fpClose { width: 28px !important; height: 26px !important; padding: 0 !important; font-size: 12px !important; line-height: 1 !important; background-color: transparent !important; border-color: transparent !important; color: #1d2330 !important; border-radius: 4px !important; }
+.fp-modal #fpClose:hover { background-color: #e81123 !important; color: #ffffff !important; }
+.fp-modal button:disabled { opacity: .6; cursor: wait; }
+.fp-sr { position: absolute; left: -9999px; }
+.fp-project { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-size: 13px; font-weight: 700; color: #1d2330; cursor: pointer; }
+.fp-project input { width: 14px; height: 14px; margin: 0; }
+.project-count { color: #5b6475; font-weight: 600; white-space: nowrap; }
+/* Status-Farbe je Arbeitsgang (A-Zeile in FAPOS): 10-40 blau, 50 orange, 60 grün */
+.team-load-cell .step-chip { display: inline-block; min-width: 24px; margin: 3px 2px 0; padding: 0 4px; border-radius: 4px; text-align: center; font-size: .72rem; font-weight: 800; line-height: 1.5; background: #eef0f3; color: #374151; }
+.step-chip { display: inline-block; min-width: 26px; margin: 1px 2px; padding: 1px 5px; border-radius: 4px; text-align: center; font-size: .78rem; font-weight: 800; line-height: 1.35; background: #eef0f3; color: #374151; }
+.step-chip.st-open { background: #dbeafe; color: #1e3a8a; }
+.step-chip.st-progress { background: #ffedd5; color: #9a3412; }
+.step-chip.st-done { background: #dcfce7; color: #166534; }
+.weekly-table tbody tr.project-detail > td { background-color: #eef0f3 !important; }
+.weekly-table tbody tr.project-detail:hover > td { background-color: #e2e6ec !important; }
+</style>
+<div class="fp-modal" id="feinplanModal" hidden>
+    <div class="fp-dialog" role="dialog" aria-modal="true" aria-labelledby="fpTitle">
+        <div class="fp-head">
+            <div class="fp-titles"><h2 id="fpTitle">Feinplanung</h2><div id="fpSub" class="fp-sub"></div></div>
+            <button type="button" id="fpClose" aria-label="Schließen">✕</button>
+        </div>
+        <div class="fp-toolbar">
+            <button type="button" id="fpFill" class="fp-small" disabled>Automatisch befüllen (gleichmäßig)</button>
+            <span class="fp-hint">Verteilt die Auftragszeit je PmNr gleichmäßig auf deren planbare KWs. Danach prüfen und speichern.</span>
+            <label class="fp-project" id="fpProjectWrap" hidden><input type="checkbox" id="fpProject"> Als Projekt planen</label>
+        </div>
+        <div class="fp-body">
+            <table class="fp-table" id="fpTable"><tbody><tr><td>Lade …</td></tr></tbody></table>
+        </div>
+        <div class="fp-foot">
+            <span id="fpStatus" role="status" style="margin-right:auto"></span>
+            <button type="button" id="fpCancel">Abbrechen</button>
+            <button type="button" id="fpSave" class="fp-primary" disabled>Speichern</button>
+        </div>
+    </div>
+</div>
+<script>
+(function () {
+    const modal = document.getElementById('feinplanModal');
+    const table = document.getElementById('fpTable');
+    const title = document.getElementById('fpTitle');
+    const subtitle = document.getElementById('fpSub');
+    const projectWrap = document.getElementById('fpProjectWrap');
+    const projectBox = document.getElementById('fpProject');
+    let projectInfo = null;
+    const status = document.getElementById('fpStatus');
+    const saveBtn = document.getElementById('fpSave');
+    const fillBtn = document.getElementById('fpFill');
+    let currentFa = null;
+    let positions = [];
+    let weeks = [];
+    let reloadOnClose = false;
+
+    function esc(value) {
+        return String(value).replace(/[&<>"']/g, function (c) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+    }
+
+    function setStatus(text, kind) {
+        status.className = kind || '';
+        status.textContent = text;
+    }
+
+    function weekKey(year, week) { return year + '-' + week; }
+
+    function cellId(wi, pi) { return 'fp-' + wi + '-' + pi; }
+
+    // Alle planbaren KWs über alle PmNr, chronologisch sortiert.
+    function buildWeeks() {
+        const map = {};
+        positions.forEach(function (p) {
+            p.kws.forEach(function (k) {
+                map[weekKey(k.jahr, k.kw)] = { jahr: k.jahr, kw: k.kw, label: k.label };
+            });
+        });
+        weeks = Object.keys(map).map(function (key) { return map[key]; })
+            .sort(function (a, b) { return a.jahr - b.jahr || a.kw - b.kw; });
+    }
+
+    // Liefert den Eintrag der PmNr für eine KW oder null, wenn die KW außerhalb ihres Zeitraums liegt.
+    function planFor(pi, wi) {
+        const wk = weekKey(weeks[wi].jahr, weeks[wi].kw);
+        return positions[pi].kws.find(function (k) { return weekKey(k.jahr, k.kw) === wk; }) || null;
+    }
+
+    function open(fa, teil, bez, pmnrs) {
+        currentFa = fa;
+        reloadOnClose = false;
+        title.textContent = fa.indexOf('PROJ:') === 0 ? 'Feinplanung · Projekt ' + fa.slice(5) : 'Feinplanung · FA ' + fa;
+        projectWrap.hidden = true;
+        projectBox.checked = false;
+        projectBox.disabled = false;
+        subtitle.textContent = [teil, bez].filter(Boolean).join(' · ');
+        subtitle.title = subtitle.textContent;
+        table.innerHTML = '<tbody><tr><td>Lade …</td></tr></tbody>';
+        setStatus('', '');
+        saveBtn.disabled = true;
+        fillBtn.disabled = true;
+        saveBtn.textContent = 'Speichern';
+        modal.hidden = false;
+
+        fetch('/api/kapa/feinplanung?fa=' + encodeURIComponent(fa) + (pmnrs ? '&pmnrs=' + encodeURIComponent(pmnrs) : ''))
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.d.success) throw new Error(res.d.error || 'Laden fehlgeschlagen.');
+                positions = res.d.positionen;
+                projectInfo = res.d;
+                projectBox.dataset.projekt = res.d.projekt || '';
+                projectWrap.hidden = !res.d.projekt;
+                projectBox.checked = !!res.d.projekt_aktiv;
+                render();
+                saveBtn.disabled = false;
+                fillBtn.disabled = false;
+            })
+            .catch(function (error) {
+                table.innerHTML = '';
+                setStatus(error.message, 'fp-warn');
+            });
+    }
+
+    projectBox.addEventListener('change', function () {
+        const enable = projectBox.checked;
+        const projekt = projectBox.dataset.projekt || '';
+        if (enable && projectInfo && projectInfo.fa_fein_anzahl > 0) {
+            const ok = window.confirm(
+                projectInfo.fa_fein_anzahl + ' Auftrag/Aufträge dieses Projekts haben bereits eine eigene Feinplanung.\n\n' +
+                'Beim Aktivieren werden diese Einzelplanungen nicht übernommen. Die Projektplanung startet mit eigenen Werten. ' +
+                'Die Einzelplanungen bleiben gespeichert, werden in der Tabelle aber nicht mehr angezeigt.\n\nFortfahren?'
+            );
+            if (!ok) {
+                projectBox.checked = false;
+                return;
+            }
+        }
+        projectBox.disabled = true;
+        fetch('/api/kapa/project-mode', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ projekt: projekt, enabled: enable })
+        })
+            .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.d.success) throw new Error(res.d.error || 'Speichern fehlgeschlagen.');
+                if (enable) {
+                    // Fenster wechselt direkt zur Projektplanung; die Tabelle wird beim Schließen aktualisiert.
+                    open('PROJ:' + projekt, '', '', '');
+                    reloadOnClose = true;
+                } else {
+                    window.location.reload();
+                }
+            })
+            .catch(function (error) {
+                projectBox.disabled = false;
+                projectBox.checked = !enable;
+                setStatus(error.message, 'fp-warn');
+            });
+    });
+
+    function render() {
+        if (!positions.length) {
+            table.innerHTML = '<tbody><tr><td>Keine Positionen gefunden.</td></tr></tbody>';
+            return;
+        }
+        buildWeeks();
+
+        const head = '<thead><tr><th scope="col">KW</th>' + positions.map(function (p) {
+            return '<th scope="col">PmNr ' + esc(p.pmnr) + '<br><small>' + p.zeit_stunden.toFixed(1) + ' h · ' +
+                esc(p.start) + ' – ' + esc(p.end) + '</small></th>';
+        }).join('') + '</tr></thead>';
+
+        const rows = weeks.map(function (week, wi) {
+            return '<tr><th scope="row">' + esc(week.label) + '</th>' + positions.map(function (p, pi) {
+                const k = planFor(pi, wi);
+                if (!k) return '<td class="fp-na">–</td>';
+                const value = k.stunden ? k.stunden : '';
+                return '<td><label class="fp-sr" for="' + cellId(wi, pi) + '">Stunden PmNr ' + esc(p.pmnr) +
+                    ' ' + esc(week.label) + '</label>' +
+                    '<input type="number" min="0" step="0.5" id="' + cellId(wi, pi) + '" value="' + value + '"> h</td>';
+            }).join('') + '</tr>';
+        }).join('');
+
+        const foot = '<tfoot><tr><th scope="row">Summe</th>' + positions.map(function (p, pi) {
+            return '<td id="fp-sum-' + pi + '"></td>';
+        }).join('') + '</tr></tfoot>';
+
+        table.innerHTML = head + '<tbody>' + rows + '</tbody>' + foot;
+        table.querySelectorAll('input').forEach(function (input) {
+            input.addEventListener('input', updateSums);
+        });
+        updateSums();
+    }
+
+    function updateSums() {
+        positions.forEach(function (p, pi) {
+            let sum = 0;
+            weeks.forEach(function (w, wi) {
+                const el = document.getElementById(cellId(wi, pi));
+                if (!el) return;
+                const v = parseFloat((el.value || '0').replace(',', '.'));
+                if (!isNaN(v)) sum += v;
+            });
+            const out = document.getElementById('fp-sum-' + pi);
+            if (!out) return;
+            const diff = Math.abs(sum - p.zeit_stunden);
+            const warn = sum > 0 && diff > 0.05;
+            out.className = warn ? 'fp-warn' : 'fp-ok';
+            out.textContent = sum.toFixed(1) + ' / ' + p.zeit_stunden.toFixed(1) + ' h' + (warn ? ' – Abweichung' : '');
+        });
+    }
+
+    // Gleichmäßige Verteilung je PmNr auf deren planbare KWs; Rundungsrest in der letzten KW.
+    function autoFill() {
+        const hasValues = Array.prototype.some.call(table.querySelectorAll('input'), function (i) {
+            return i.value !== '';
+        });
+        if (hasValues && !window.confirm('Vorhandene Werte werden überschrieben. Fortfahren?')) return;
+
+        positions.forEach(function (p, pi) {
+            const idx = [];
+            weeks.forEach(function (w, wi) { if (planFor(pi, wi)) idx.push(wi); });
+            if (!idx.length) return;
+            const total = p.zeit_stunden;
+            const per = Math.round(total / idx.length * 100) / 100;
+            idx.forEach(function (wi, n) {
+                const el = document.getElementById(cellId(wi, pi));
+                if (!el) return;
+                el.value = n === idx.length - 1
+                    ? Math.round((total - per * (idx.length - 1)) * 100) / 100
+                    : per;
+            });
+        });
+        updateSums();
+        setStatus('Automatisch verteilt. Bitte prüfen und speichern.', 'fp-ok');
+    }
+
+    fillBtn.addEventListener('click', autoFill);
+
+    function close() {
+        modal.hidden = true;
+        if (reloadOnClose) window.location.reload();
+    }
+
+    saveBtn.addEventListener('click', function () {
+        saveBtn.disabled = true;
+        fillBtn.disabled = true;
+        setStatus('Speichere …', '');
+
+        // Sequenziell speichern, damit SQLite nicht parallel schreibt.
+        let chain = Promise.resolve([]);
+        positions.forEach(function (p, pi) {
+            chain = chain.then(function (acc) {
+                const entries = [];
+                weeks.forEach(function (w, wi) {
+                    if (!planFor(pi, wi)) return;
+                    const el = document.getElementById(cellId(wi, pi));
+                    entries.push({ jahr: w.jahr, kw: w.kw, stunden: el ? el.value : 0 });
+                });
+                return fetch('/api/kapa/feinplanung', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fa: currentFa, pmnr: p.pmnr, entries: entries })
+                }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+                  .then(function (res) {
+                      if (!res.ok || !res.d.success) throw new Error(res.d.error || 'Speichern fehlgeschlagen.');
+                      return acc.concat([res.d]);
+                  });
+            });
+        });
+
+        chain.then(function (results) {
+            const warnings = results.map(function (r) { return r.warnung; }).filter(Boolean);
+            if (warnings.length) {
+                reloadOnClose = true;
+                setStatus('Gespeichert. ' + warnings.join(' '), 'fp-warn');
+                saveBtn.textContent = 'Gespeichert';
+                saveBtn.disabled = false;
+                fillBtn.disabled = false;
+            } else {
+                window.location.reload();
+            }
+        }).catch(function (error) {
+            setStatus(error.message, 'fp-warn');
+            saveBtn.disabled = false;
+            fillBtn.disabled = false;
+        });
+    });
+
+    document.getElementById('fpClose').addEventListener('click', close);
+    document.getElementById('fpCancel').addEventListener('click', close);
+    modal.addEventListener('click', function (event) { if (event.target === modal) close(); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !modal.hidden) close();
+    });
+
+    document.addEventListener('click', function (event) {
+        const btn = event.target.closest('.fp-fine-btn');
+        if (!btn) return;
+        event.preventDefault();
+        event.stopPropagation();
+        open(btn.dataset.fa, btn.dataset.teil, btn.dataset.bez, btn.dataset.pmnrs);
+    });
+    document.addEventListener('dblclick', function (event) {
+        if (event.target.closest('.fp-fine-btn')) event.stopPropagation();
+    });
+})();
+</script>
 </main>
 
 <div id="weeklyCommentModal" role="dialog" aria-modal="true" aria-labelledby="weeklyCommentTitle">
@@ -1123,7 +1433,17 @@
         <button type="button" id="closeWeeklyCommentModal" aria-label="Dialog schließen">✕</button>
         <h2 id="weeklyCommentTitle">Bemerkung zum FA</h2>
         <p id="weeklyCommentOrder"></p>
-        <textarea id="weeklyCommentInput" maxlength="2000" placeholder="Bemerkung eingeben …"></textarea>
+        <div class="editor-toolbar" role="toolbar" aria-label="Textformatierung">
+            <button type="button" data-cmd="bold" title="Fett" aria-label="Fett"><b>B</b></button>
+            <button type="button" data-cmd="italic" title="Kursiv" aria-label="Kursiv"><i>K</i></button>
+            <button type="button" data-cmd="underline" title="Unterstrichen" aria-label="Unterstrichen"><u>U</u></button>
+            <button type="button" data-cmd="strikeThrough" title="Durchgestrichen" aria-label="Durchgestrichen"><s>S</s></button>
+            <span class="editor-toolbar-sep" aria-hidden="true"></span>
+            <label class="editor-color" title="Textfarbe"><span>A</span><input type="color" id="fmtColor" value="#c00000" aria-label="Textfarbe"></label>
+            <span class="editor-toolbar-sep" aria-hidden="true"></span>
+            <button type="button" data-cmd="removeFormat" title="Formatierung entfernen" aria-label="Formatierung entfernen">Tx</button>
+        </div>
+        <div id="weeklyCommentInput" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Bemerkung" data-placeholder="Bemerkung eingeben …"></div>
         <div class="weekly-comment-actions">
             <button type="button" id="cancelWeeklyComment">Abbrechen</button>
             <button type="button" id="saveWeeklyComment">Bemerkung speichern</button>
@@ -1135,19 +1455,163 @@
     (function () {
         const commentModal = document.getElementById('weeklyCommentModal');
         const commentInput = document.getElementById('weeklyCommentInput');
+
+        // Textfeld als einfacher Editor: Auswahl merken, Befehle über die Leiste ausführen.
+        const editorToolbar = document.querySelector('.editor-toolbar');
+        const colorInput = document.getElementById('fmtColor');
+        let savedRange = null;
+        document.execCommand('styleWithCSS', false, false);
+
+        function escapeCommentText(text) {
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, ' ');
+        }
+
+        function toHexColor(value) {
+            if (!value) return '';
+            if (/^#[0-9a-f]{6}$/i.test(value)) return value.toLowerCase();
+            const rgb = value.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+            if (!rgb) return '';
+            return '#' + rgb.slice(1, 4).map(function (n) {
+                return ('0' + parseInt(n, 10).toString(16)).slice(-2);
+            }).join('');
+        }
+
+        // Wandelt den Editorinhalt in die erlaubte Auszeichnung um (b, i, u, s, br, font).
+        function serializeComment(root) {
+            let out = '';
+            root.childNodes.forEach(function (node) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    out += escapeCommentText(node.nodeValue);
+                    return;
+                }
+                if (node.nodeType !== Node.ELEMENT_NODE) return;
+                const tag = node.tagName.toLowerCase();
+                if (tag === 'br') { out += '<br>'; return; }
+                const inner = serializeComment(node);
+                if (tag === 'div' || tag === 'p') {
+                    if (out && !out.endsWith('<br>')) out += '<br>';
+                    out += inner;
+                    return;
+                }
+                if (tag === 'b' || tag === 'strong') { out += '<b>' + inner + '</b>'; return; }
+                if (tag === 'i' || tag === 'em') { out += '<i>' + inner + '</i>'; return; }
+                if (tag === 'u') { out += '<u>' + inner + '</u>'; return; }
+                if (tag === 's' || tag === 'strike' || tag === 'del') { out += '<s>' + inner + '</s>'; return; }
+                let color = '';
+                if (tag === 'font') color = node.getAttribute('color') || '';
+                if (tag === 'span') color = node.style.color || '';
+                const hex = toHexColor(color);
+                out += hex ? '<font color="' + hex + '">' + inner + '</font>' : inner;
+            });
+            return out;
+        }
+
+        // Gibt die Bemerkung als bereinigtes HTML zurück, null bei Fehler, '' bei leerem Feld.
+        function readCommentEditor() {
+            const plain = commentInput.innerText.replace(/\n$/, '');
+            if (plain.length > 2000) {
+                alert('Die Bemerkung darf maximal 2000 Zeichen enthalten.');
+                return null;
+            }
+            if (plain.trim() === '') return '';
+            return serializeComment(commentInput).replace(/(<br>\s*)+$/, '').trim();
+        }
+
+        function loadCommentEditor(html) {
+            commentInput.innerHTML = html || '';
+            commentInput.focus();
+            const range = document.createRange();
+            range.selectNodeContents(commentInput);
+            range.collapse(false);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            savedRange = range.cloneRange();
+            updateToolbarState();
+        }
+
+        function updateToolbarState() {
+            if (!commentModal.classList.contains('is-open')) return;
+            editorToolbar.querySelectorAll('button[data-cmd]').forEach(function (button) {
+                const cmd = button.dataset.cmd;
+                if (cmd === 'removeFormat') return;
+                let active = false;
+                try { active = document.queryCommandState(cmd); } catch (error) { active = false; }
+                button.classList.toggle('is-active', active);
+            });
+        }
+
+        function runCommand(cmd, value) {
+            commentInput.focus();
+            if (savedRange) {
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(savedRange);
+            }
+            document.execCommand(cmd, false, value || null);
+            if (window.getSelection().rangeCount && commentInput.contains(window.getSelection().anchorNode)) {
+                savedRange = window.getSelection().getRangeAt(0).cloneRange();
+            }
+            updateToolbarState();
+        }
+
+        // Buttons bleiben im Textfeld fokussiert, damit die Auswahl nicht verloren geht.
+        editorToolbar.addEventListener('mousedown', function (event) {
+            if (event.target.closest('button')) event.preventDefault();
+        });
+        editorToolbar.querySelectorAll('button[data-cmd]').forEach(function (button) {
+            button.addEventListener('click', function () { runCommand(button.dataset.cmd); });
+        });
+        colorInput.addEventListener('input', function () {
+            colorInput.parentElement.querySelector('span').style.borderBottomColor = colorInput.value;
+            runCommand('foreColor', colorInput.value);
+        });
+
+        document.addEventListener('selectionchange', function () {
+            const selection = window.getSelection();
+            if (selection.rangeCount && commentInput.contains(selection.anchorNode)) {
+                savedRange = selection.getRangeAt(0).cloneRange();
+            }
+            updateToolbarState();
+        });
+
+        // Eingefügter Text wird als reiner Text übernommen, damit keine fremden Formate hineinkommen.
+        commentInput.addEventListener('paste', function (event) {
+            event.preventDefault();
+            const text = (event.clipboardData || window.clipboardData).getData('text/plain');
+            document.execCommand('insertText', false, text);
+        });
+        commentInput.addEventListener('input', function () {
+            if (commentInput.innerHTML === '<br>') commentInput.innerHTML = '';
+        });
         const commentOrder = document.getElementById('weeklyCommentOrder');
         let activeCommentCell = null;
+        let activeProject = null;
         let activeOrder = null;
 
         function closeCommentEditor() {
             commentModal.classList.remove('is-open');
             activeCommentCell = null;
             activeOrder = null;
+            activeProject = null;
         }
 
         // Doppelklick auf jede einzelne FA-Zeile öffnet die zentrale Bemerkung.
         // Die Projektzeile selbst bleibt davon ausgenommen.
         document.addEventListener('dblclick', function (event) {
+            const projectCell = event.target.closest('.comment-cell[data-projekt]');
+            if (projectCell) {
+                event.preventDefault();
+                event.stopPropagation();
+                activeCommentCell = projectCell;
+                activeOrder = null;
+                activeProject = projectCell.dataset.projekt;
+                commentOrder.textContent = 'Projekt ' + activeProject;
+                loadCommentEditor(projectCell.classList.contains('comment-empty') ? '' : projectCell.innerHTML);
+                commentModal.classList.add('is-open');
+                commentInput.focus();
+                return;
+            }
             const row = event.target.closest('tr.job-row');
             if (!row || row.classList.contains('project-row')) return;
 
@@ -1159,16 +1623,37 @@
             activeCommentCell = cell;
             activeOrder = cell.dataset.auftrag;
             commentOrder.textContent = 'FA ' + activeOrder;
-            commentInput.value = cell.classList.contains('comment-empty')
-                ? ''
-                : cell.textContent.trim();
+            loadCommentEditor(cell.classList.contains('comment-empty') ? '' : cell.innerHTML);
             commentModal.classList.add('is-open');
             commentInput.focus();
         });
 
         document.getElementById('saveWeeklyComment').addEventListener('click', function () {
+            if (activeProject) {
+                const projectTarget = activeProject;
+                const projectComment = readCommentEditor();
+                if (projectComment === null) return;
+                fetch('/api/kapa/project-comment', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({projekt: projectTarget, comment: projectComment})
+                })
+                .then(function (response) { return response.json().then(function (data) { return {ok: response.ok, data: data}; }); })
+                .then(function (result) {
+                    if (!result.ok || !result.data.success) throw new Error(result.data.error || 'Speichern fehlgeschlagen.');
+                    document.querySelectorAll('.comment-cell[data-projekt="' + CSS.escape(projectTarget) + '"]').forEach(function (target) {
+                        target.innerHTML = projectComment ? projectComment : 'Doppelklick zum Bearbeiten';
+                        target.dataset.raw = projectComment;
+                        target.classList.toggle('comment-empty', !projectComment);
+                    });
+                    closeCommentEditor();
+                })
+                .catch(function (error) { alert(error.message); });
+                return;
+            }
             if (!activeOrder) return;
-            const comment = commentInput.value.trim();
+            const comment = readCommentEditor();
+            if (comment === null) return;
             fetch('/update_kapa_remark', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -1178,7 +1663,8 @@
             .then(function (result) {
                 if (!result.ok || !result.data.success) throw new Error(result.data.error || 'Speichern fehlgeschlagen.');
                 document.querySelectorAll('.comment-cell[data-auftrag="' + CSS.escape(activeOrder) + '"]').forEach(function (target) {
-                    target.textContent = comment || 'Doppelklick zum Bearbeiten';
+                    target.innerHTML = comment ? comment : 'Doppelklick zum Bearbeiten';
+                    target.dataset.raw = comment;
                     target.classList.toggle('comment-empty', !comment);
                 });
                 closeCommentEditor();

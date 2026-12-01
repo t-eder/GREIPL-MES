@@ -4,15 +4,19 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="7d186514-fd06-41ff-8b8f-744ab137ced3" name="Changes" comment="Bugfix - Personalplanung M1 Anwesend aber mit reduzierten Wochenstunden&#10; Teamleiter können mit 0h&#10; gepfelgt werden">
-      <change afterPath="$PROJECT_DIR$/kapaplanung-emob.py" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/emob_navigation.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/kapa_emob.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/kapa_emob_mengen.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/templates/kapa_emob_monitor_hak.html" afterDir="false" />
+    <list default="true" id="7d186514-fd06-41ff-8b8f-744ab137ced3" name="Changes" comment="E-MOB in Tools ergänzt">
+      <change afterPath="$PROJECT_DIR$/kabel_listen.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/static/coil.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/kabel_liste.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/templates/kapa_pmnr_admin.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Kapaplanung.md" beforeDir="false" afterPath="$PROJECT_DIR$/Kapaplanung.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/kapaplanung.py" beforeDir="false" afterPath="$PROJECT_DIR$/kapaplanung.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/main.py" beforeDir="false" afterPath="$PROJECT_DIR$/main.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/model.py" beforeDir="false" afterPath="$PROJECT_DIR$/model.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/kapa.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/kapa.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/masteruebersicht.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/masteruebersicht.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/templates/tools.html" beforeDir="false" afterPath="$PROJECT_DIR$/templates/tools.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -62,8 +66,8 @@
       <recent name="C:\Users\teder\PycharmProjects\MES\.venv" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
-      <recent name="C:\Users\teder\PycharmProjects\MES\templates" />
       <recent name="C:\Users\teder\PycharmProjects\MES" />
+      <recent name="C:\Users\teder\PycharmProjects\MES\templates" />
       <recent name="C:\Users\teder\PycharmProjects\MES\static" />
       <recent name="C:\Users\teder\PycharmProjects\MES\uploads" />
       <recent name="C:\Users\teder\PycharmProjects\MES\instance" />
@@ -417,7 +421,39 @@
       <option name="project" value="LOCAL" />
       <updated>1788362472611</updated>
     </task>
-    <option name="localTasksCounter" value="36" />
+    <task id="LOCAL-00036" summary="E-Mobility Wochenliste, PPS-Ansicht, HAK-Monitor">
+      <option name="closed" value="true" />
+      <created>1792577451438</created>
+      <option name="number" value="00036" />
+      <option name="presentableId" value="LOCAL-00036" />
+      <option name="project" value="LOCAL" />
+      <updated>1792577451438</updated>
+    </task>
+    <task id="LOCAL-00037" summary="Bugfix TL Personalmeldung">
+      <option name="closed" value="true" />
+      <created>1792650597642</created>
+      <option name="number" value="00037" />
+      <option name="presentableId" value="LOCAL-00037" />
+      <option name="project" value="LOCAL" />
+      <updated>1792650597642</updated>
+    </task>
+    <task id="LOCAL-00038" summary="Planungslogik EMOB angepasst">
+      <option name="closed" value="true" />
+      <created>1793269582383</created>
+      <option name="number" value="00038" />
+      <option name="presentableId" value="LOCAL-00038" />
+      <option name="project" value="LOCAL" />
+      <updated>1793269582383</updated>
+    </task>
+    <task id="LOCAL-00039" summary="E-MOB in Tools ergänzt">
+      <option name="closed" value="true" />
+      <created>1793274010743</created>
+      <option name="number" value="00039" />
+      <option name="presentableId" value="LOCAL-00039" />
+      <option name="project" value="LOCAL" />
+      <updated>1793274010744</updated>
+    </task>
+    <option name="localTasksCounter" value="40" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -432,10 +468,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="Filterbar ergänzt" />
-    <MESSAGE value="Farben nach PPS AA angepasst" />
-    <MESSAGE value="bugfix E10 und E20 werden jetzt rausgefiltert" />
-    <MESSAGE value="Add tools menue and Reflow Tempcheck" />
     <MESSAGE value="Überarbeitung Vorratslisten" />
     <MESSAGE value="Datenbank von git ausgeschlossen" />
     <MESSAGE value="TempCheck jetzt funktionsfähig" />
@@ -457,6 +489,10 @@
     <MESSAGE value="Personalplanung M1 Teamleiter Board" />
     <MESSAGE value="Bugfix - Personalplanung M1 Teamleiter Board" />
     <MESSAGE value="Bugfix - Personalplanung M1 Anwesend aber mit reduzierten Wochenstunden&#10; Teamleiter können mit 0h&#10; gepfelgt werden" />
-    <option name="LAST_COMMIT_MESSAGE" value="Bugfix - Personalplanung M1 Anwesend aber mit reduzierten Wochenstunden&#10; Teamleiter können mit 0h&#10; gepfelgt werden" />
+    <MESSAGE value="E-Mobility Wochenliste, PPS-Ansicht, HAK-Monitor" />
+    <MESSAGE value="Bugfix TL Personalmeldung" />
+    <MESSAGE value="Planungslogik EMOB angepasst" />
+    <MESSAGE value="E-MOB in Tools ergänzt" />
+    <option name="LAST_COMMIT_MESSAGE" value="E-MOB in Tools ergänzt" />
   </component>
 </project>

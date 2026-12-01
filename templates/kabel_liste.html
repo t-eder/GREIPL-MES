@@ -1,0 +1,73 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% include 'header.html' %}
+
+<div class="container">
+<h2>{{ titel }}</h2>
+<p>{{ bereich }} &nbsp;|&nbsp; Stand: {{ heute.strftime('%d.%m.%Y %H:%M') }} &nbsp;|&nbsp; Aufträge: {{ gruppen|length }} &nbsp;|&nbsp; M-Zeilen: {{ zeilen|length }}</p>
+
+<p><em>Nach dem Ablängen wird die Buchung im Auftrag durchgeführt. Die M-Zeile (Status 60) erscheint danach nicht mehr in dieser Liste.</em></p>
+
+<table class="kabel-liste">
+  <thead>
+    <tr>
+      <th>Termin</th>
+      <th>FA</th>
+      <th>Erzeugnis</th>
+      <th>Teil</th>
+      <th>Bezeichnung</th>
+      <th>Menge offen</th>
+      <th>Einheit</th>
+      <th>Lager</th>
+      <th>Lagerplatz</th>
+      <th>Erl.</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for g in gruppen %}
+    {% set k = g.kopf %}
+    {% set farbe = 'gruppe-a' if loop.index is odd else 'gruppe-b' %}
+    <tr class="kopf {{ farbe }}">
+      <td><strong>{{ k.StartTerm.strftime('%d.%m.%Y') if k.StartTerm else '' }}</strong></td>
+      <td><strong>{{ g.auftrag }}</strong></td>
+      <td colspan="2"><strong>{{ k.Endprodukt }} {{ k.Endprodukt_Bez }}</strong></td>
+      <td colspan="6"></td>
+    </tr>
+    {% for z in g.zeilen %}
+    <tr class="{{ farbe }}{% if loop.last %} gruppe-ende{% endif %}">
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>{{ z.Teil }}</td>
+      <td>{{ z.Bezeichnung }}</td>
+      <td class="num">{{ z.MngRest }}</td>
+      <td>{{ z.Mengeneinheit or '' }}</td>
+      <td>{{ z.Lager or '' }}</td>
+      <td>{{ z.Lagerplatz or '' }}</td>
+      <td class="check">&#9744;</td>
+    </tr>
+    {% endfor %}
+    {% else %}
+    <tr><td colspan="10">Keine offenen M-Zeilen im Bereich.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<style>
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 5px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+  .kabel-liste { width: 100%; max-width: 100%; border-collapse: collapse; font-size: 14px; table-layout: auto; }
+  .kabel-liste th, .kabel-liste td { border: 1px solid lightgrey; padding: 5px 8px; text-align: left; white-space: nowrap; }
+  .kabel-liste .num { text-align: right; }
+  .kabel-liste .check { text-align: center; font-size: 16px; }
+  .kabel-liste tr.kopf td { border-top: 2px solid #0b2945; }
+  .kabel-liste tr.gruppe-a td { background: #ffffff; }
+  .kabel-liste tr.gruppe-b td { background: #e8f1fb; }
+  .kabel-liste tr.gruppe-ende td { border-bottom: 2px solid #0b2945; }
+</style>

@@ -5,7 +5,7 @@
     ## + TL MA Checkin
     ## + Netto IST_Stunden pflegen
     ## - GDI API
-    ## -  Teamübergfreifende Ausleihfunktion
+    ## - Teamübergfreifende Ausleihfunktion
   ## Arbeitsvorrat und Feinstplanung
     ## - Arbeitsvorratsliste mit Mitarbeiterzuordnung durch Teamleiter
 
@@ -13,9 +13,11 @@
     ## - Kapazitätsplanung auf Wochenbasis
     ## - Terminierung über Infra, Darstellung in PPS-Übersicht
     ## - Planbare Stunden aktuelle Daten aus Level1(Team)
-    ## - Splitten über mehrere Wochen
+    ## + Splitten über mehrere Wochen
     ## + Bermekungsspalte
-    ## - Projektbezeichnung einblenden
+    ## + Projektbezeichnung einblenden
+    ## + Farbige Kennzeichnung AG nach Status
+    ## - Bemerkung mit Formatierung
 
 # Level3 Abteilungsdashboard
     ## - Wöchtenliche Zustandsberichte für das jeweilige Team

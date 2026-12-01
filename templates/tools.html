@@ -33,6 +33,12 @@
                 <p class="tile-text">Planung E-Mobility</p>
             </a>
         </div>
+                <div class="tile">
+            <a href="/kapa">
+                <img class="tile-icon" src="{{ url_for('static', filename='gantt-chart.png') }}" alt="Produktionsplanung"" >
+                <p class="tile-text">Produktionsplanung</p>
+            </a>
+        </div>
 
     </div>
 
@@ -45,9 +51,9 @@
             </a>
         </div>
         <div class="tile">
-            <a href="">
-                <img class="tile-icon" src="{{ url_for('static', filename='high-temperature.png') }}" alt="Reflow Temperatur Check" style="opacity: 0.2;">
-                <p class="tile-text">Reflow Temperatur Check</p>
+            <a href="/kabel/schneidmaschine">
+                <img class="tile-icon" src="{{ url_for('static', filename='coil.png') }}" alt="Produktionsboard Kabel" style="opacity: 0.2;">
+                <p class="tile-text">Produktionsboard Kabel</p>
             </a>
         </div>
         <div class="tile">
@@ -62,12 +68,7 @@
                 <p class="tile-text">Maschinenbelegung</p>
             </a>
         </div>
-        <div class="tile">
-            <a href="/fehlteilliste">
-                <img class="tile-icon" src="{{ url_for('static', filename='gantt-chart.png') }}" alt="Verbrauchsmaterial" style="opacity: 0.2;" >
-                <p class="tile-text">Fehlteilliste</p>
-            </a>
-        </div>
+
     </div>
 
 </div>

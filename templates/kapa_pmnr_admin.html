@@ -1,0 +1,377 @@
+{% include 'header.html' %}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams & PmNr-Zuordnung · Kapazitätsplanung</title>
+    <style>
+        :root {
+            --bg: #f5f6f8;
+            --surface: #ffffff;
+            --text: #1d2330;
+            --muted: #5b6475;
+            --border: #d9dde5;
+            --accent: #1f5fbf;
+            --ok: #1e7b44;
+            --warn: #9a6200;
+            --danger: #a3262e;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+        h1 { font-size: 1.6rem; margin: 0 0 4px; }
+        h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+        .lead { color: var(--muted); margin: 0 0 16px; }
+        .sr-only { position: absolute; left: -9999px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; overflow-x: auto;
+        }
+        .toolbar {
+            display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+            justify-content: space-between; margin-bottom: 12px;
+        }
+        input[type="text"], input[type="search"] {
+            padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+            font: inherit; min-width: 200px; background: #fff;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+        th { background: #eef1f6; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+        tr:last-child td { border-bottom: none; }
+        select, button {
+            padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+            font: inherit; background: #fff; color: var(--text); cursor: pointer;
+        }
+        select { min-width: 200px; }
+        button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        button.danger { color: var(--danger); }
+        button:disabled, select:disabled { opacity: 0.6; cursor: wait; }
+        select:focus-visible, input:focus-visible, a:focus-visible, button:focus-visible {
+            outline: 3px solid #9cc1f5; outline-offset: 2px;
+        }
+        .badge {
+            display: inline-block; padding: 2px 8px; border-radius: 4px;
+            font-size: 0.8rem; font-weight: 600;
+        }
+        .badge-team { background: #e3f1e8; color: var(--ok); }
+        .badge-blacklist { background: #f8e1e2; color: var(--danger); }
+        .badge-unassigned { background: #fff1d6; color: var(--warn); }
+        .badge-hidden { background: #e6e8ec; color: var(--muted); }
+        .counts { display: flex; gap: 8px; flex-wrap: wrap; }
+        .count {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 999px; padding: 4px 12px; font-size: 0.9rem;
+        }
+        .notice {
+            background: #fff7e6; border: 1px solid #f0c36d; color: var(--warn);
+            padding: 10px 12px; border-radius: 6px; margin-bottom: 16px;
+        }
+        .status { font-size: 0.85rem; min-height: 1.2em; color: var(--muted); }
+        .status.error { color: var(--danger); }
+        .status.ok { color: var(--ok); }
+        .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+        .new-team { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #d9dde5; border-radius: 999px; background: #f4f6f9; font-weight: 600; }
+        .chip button { border: 0; background: transparent; cursor: pointer; font-size: 14px; line-height: 1; padding: 2px 4px; border-radius: 50%; }
+        .chip button:hover, .chip button:focus-visible { background: #e81123; color: #fff; }
+        .chip-empty { color: #5b6475; font-style: italic; }
+        .back { color: var(--accent); text-decoration: none; }
+        .back:hover { text-decoration: underline; }
+        .empty { padding: 24px; text-align: center; color: var(--muted); }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+</head>
+<body>
+<main>
+    <p><a class="back" href="/kapa">← Zurück zur Kapazitätsplanung</a></p>
+    <h1>Teams & PmNr-Zuordnung</h1>
+    <p class="lead">Teams anlegen, umbenennen, ein- oder ausblenden und löschen. Ausgeblendete Teams verschwinden samt ihrer PmNr aus der Kapazitätsplanung. Gelöschte Teams setzen ihre PmNr auf „{{ unassigned_label }}“.</p>
+
+    {% if load_error %}
+    <div class="notice" role="alert">{{ load_error }}</div>
+    {% endif %}
+
+    <h2>Teams</h2>
+    <div class="card">
+        {% if team_rows %}
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">PmNr</th>
+                    <th scope="col">Aktionen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in team_rows %}
+                <tr data-team="{{ team.name }}">
+                    <td>
+                        <input type="text" class="team-name" value="{{ team.name }}" maxlength="40" aria-label="Teamname {{ team.name }}">
+                    </td>
+                    <td>
+                        {% if team.hidden %}
+                            <span class="badge badge-hidden">Ausgeblendet</span>
+                        {% else %}
+                            <span class="badge badge-team">Sichtbar</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ team.count }}</td>
+                    <td>
+                        <div class="actions">
+                            <button type="button" class="btn-rename">Umbenennen</button>
+                            <button type="button" class="btn-toggle" data-hidden="{{ 'false' if team.hidden else 'true' }}">
+                                {{ 'Einblenden' if team.hidden else 'Ausblenden' }}
+                            </button>
+                            <button type="button" class="btn-delete danger">Löschen</button>
+                        </div>
+                        <span class="status" role="status"></span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Noch keine Teams angelegt.</div>
+        {% endif %}
+    </div>
+
+    <form class="new-team" id="newTeamForm">
+        <label for="newTeamName">Neues Team:</label>
+        <input type="text" id="newTeamName" maxlength="40" placeholder="Teamname" required>
+        <button type="submit" class="primary">Team anlegen</button>
+        <span class="status" id="newTeamStatus" role="status"></span>
+    </form>
+
+    <h2>Teilenummern-Blacklist</h2>
+    <p class="hint">Aufträge mit diesen Teilenummern erscheinen nicht in der Kapazitätsplanung.</p>
+    <form class="new-team" id="newTeilForm">
+        <label for="newTeilNr">Teilenummer:</label>
+        <input type="text" id="newTeilNr" maxlength="100" placeholder="z. B. NZ_73" required>
+        <button type="submit" class="primary">Hinzufügen</button>
+        <span class="status" id="newTeilStatus" role="status"></span>
+    </form>
+    <div class="chips" id="teilChips">
+        {% for teil in teil_blacklist %}
+        <span class="chip" data-teil="{{ teil }}">{{ teil }} <button type="button" class="btn-remove-teil" aria-label="Teilenummer {{ teil }} entfernen" title="Entfernen">✕</button></span>
+        {% else %}
+        <span class="chip-empty">Keine Teilenummern gesperrt.</span>
+        {% endfor %}
+    </div>
+
+    <h2>PmNr-Zuordnung</h2>
+    <div class="toolbar">
+        <label class="sr-only" for="pmnrFilter">PmNr filtern</label>
+        <input type="search" id="pmnrFilter" placeholder="PmNr suchen …" autocomplete="off">
+        <div class="counts" aria-live="polite">
+            <span class="count">Teams: <strong>{{ counts.team }}</strong></span>
+            <span class="count">Blacklist: <strong>{{ counts.blacklist }}</strong></span>
+            <span class="count">{{ unassigned_label }}: <strong>{{ counts.unassigned }}</strong></span>
+        </div>
+    </div>
+
+    <div class="card">
+        {% if rows %}
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">PmNr</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Zuordnung ändern</th>
+                    <th scope="col"><span class="sr-only">Speicherstatus</span></th>
+                </tr>
+            </thead>
+            <tbody id="pmnrBody">
+                {% for row in rows %}
+                <tr data-pmnr="{{ row.pmnr }}">
+                    <td>
+                        <strong>{{ row.pmnr }}</strong>
+                        {% if not row.in_database %}<br><small style="color:var(--muted)">nicht in Stammdaten gefunden</small>{% endif %}
+                    </td>
+                    <td>
+                        {% if row.mode == 'team' %}
+                            <span class="badge badge-team">{{ row.team }}</span>
+                        {% elif row.mode == 'blacklist' %}
+                            <span class="badge badge-blacklist">Blacklist</span>
+                        {% else %}
+                            <span class="badge badge-unassigned">{{ unassigned_label }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <label class="sr-only" for="sel-{{ loop.index }}">Zuordnung für {{ row.pmnr }}</label>
+                        <select id="sel-{{ loop.index }}" data-pmnr="{{ row.pmnr }}">
+                            <option value="unassigned" {% if row.mode == 'unassigned' %}selected{% endif %}>{{ unassigned_label }}</option>
+                            {% for team in teams %}
+                            <option value="team:{{ team.name }}" {% if row.mode == 'team' and row.team == team.name %}selected{% endif %}>{{ team.name }}{% if team.hidden %} (ausgeblendet){% endif %}</option>
+                            {% endfor %}
+                            <option value="blacklist" {% if row.mode == 'blacklist' %}selected{% endif %}>Blacklist (ausblenden)</option>
+                        </select>
+                    </td>
+                    <td><span class="status" role="status"></span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Keine PmNr in den A-Zeilen gefunden.</div>
+        {% endif %}
+    </div>
+</main>
+
+<script>
+(function () {
+    function postJson(url, payload) {
+        return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (data) { return { ok: response.ok, data: data }; });
+        }).then(function (result) {
+            if (!result.ok || !result.data.success) {
+                throw new Error(result.data.error || 'Speichern fehlgeschlagen.');
+            }
+            return result.data;
+        });
+    }
+
+    const teilForm = document.getElementById('newTeilForm');
+    if (teilForm) {
+        teilForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+            const input = document.getElementById('newTeilNr');
+            const status = document.getElementById('newTeilStatus');
+            const teil = input.value.trim();
+            if (!teil) return;
+            postJson('/api/kapa/teil-blacklist', { teil: teil, mode: 'add' })
+                .then(function () { window.location.reload(); })
+                .catch(function (error) { setStatus(status, error.message, 'error'); });
+        });
+    }
+    document.getElementById('teilChips').addEventListener('click', function (event) {
+        const button = event.target.closest('.btn-remove-teil');
+        if (!button) return;
+        const chip = button.closest('.chip');
+        const teil = chip.dataset.teil;
+        if (!window.confirm('Teilenummer "' + teil + '" von der Blacklist entfernen?')) return;
+        button.disabled = true;
+        postJson('/api/kapa/teil-blacklist', { teil: teil, mode: 'remove' })
+            .then(function () { window.location.reload(); })
+            .catch(function (error) { button.disabled = false; window.alert(error.message); });
+    });
+
+    function setStatus(el, text, kind) {
+        el.className = 'status' + (kind ? ' ' + kind : '');
+        el.textContent = text;
+    }
+
+    // ---- Teams ----
+    document.querySelectorAll('tr[data-team]').forEach(function (row) {
+        const oldName = row.dataset.team;
+        const status = row.querySelector('.status');
+        const input = row.querySelector('.team-name');
+        const buttons = row.querySelectorAll('button');
+
+        function run(payload, text) {
+            buttons.forEach(function (b) { b.disabled = true; });
+            setStatus(status, 'Speichere …', '');
+            postJson('/api/kapa/teams', payload)
+                .then(function () { setStatus(status, text, 'ok'); window.location.reload(); })
+                .catch(function (error) {
+                    setStatus(status, error.message, 'error');
+                    buttons.forEach(function (b) { b.disabled = false; });
+                });
+        }
+
+        row.querySelector('.btn-rename').addEventListener('click', function () {
+            const newName = input.value.trim();
+            if (!newName || newName === oldName) { setStatus(status, 'Kein neuer Name.', 'error'); return; }
+            run({ action: 'rename', name: oldName, new_name: newName }, 'Umbenannt');
+        });
+
+        row.querySelector('.btn-toggle').addEventListener('click', function (event) {
+            const hidden = event.currentTarget.dataset.hidden === 'true';
+            run({ action: 'toggle_hidden', name: oldName, hidden: hidden }, hidden ? 'Ausgeblendet' : 'Eingeblendet');
+        });
+
+        row.querySelector('.btn-delete').addEventListener('click', function () {
+            const count = row.children[2].textContent.trim();
+            const msg = 'Team "' + oldName + '" löschen?' +
+                (count !== '0' ? '\n\n' + count + ' PmNr werden auf "{{ unassigned_label }}" gesetzt.' : '');
+            if (!window.confirm(msg)) return;
+            run({ action: 'delete', name: oldName }, 'Gelöscht');
+        });
+    });
+
+    document.getElementById('newTeamForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const input = document.getElementById('newTeamName');
+        const status = document.getElementById('newTeamStatus');
+        const name = input.value.trim();
+        if (!name) { setStatus(status, 'Bitte einen Teamnamen eingeben.', 'error'); return; }
+        setStatus(status, 'Speichere …', '');
+        postJson('/api/kapa/teams', { action: 'create', name: name })
+            .then(function () { window.location.reload(); })
+            .catch(function (error) { setStatus(status, error.message, 'error'); });
+    });
+
+    // ---- PmNr ----
+    const filter = document.getElementById('pmnrFilter');
+    const body = document.getElementById('pmnrBody');
+
+    if (filter && body) {
+        filter.addEventListener('input', function () {
+            const term = filter.value.trim().toLowerCase();
+            body.querySelectorAll('tr').forEach(function (row) {
+                row.hidden = term !== '' && !row.dataset.pmnr.toLowerCase().includes(term);
+            });
+        });
+
+        body.addEventListener('change', function (event) {
+            const select = event.target.closest('select[data-pmnr]');
+            if (!select) return;
+
+            const row = select.closest('tr');
+            const statusEl = row.querySelector('.status');
+            const value = select.value;
+            const payload = { pmnr: select.dataset.pmnr };
+
+            if (value === 'unassigned' || value === 'blacklist') {
+                payload.mode = value;
+            } else {
+                payload.mode = 'team';
+                payload.team = value.slice(5);
+            }
+
+            select.disabled = true;
+            setStatus(statusEl, 'Speichere …', '');
+
+            postJson('/api/kapa/pmnr', payload)
+                .then(function (data) {
+                    const badge = row.querySelector('td:nth-child(2)');
+                    if (data.mode === 'team') {
+                        badge.innerHTML = '<span class="badge badge-team"></span>';
+                        badge.firstChild.textContent = data.team;
+                    } else if (data.mode === 'blacklist') {
+                        badge.innerHTML = '<span class="badge badge-blacklist">Blacklist</span>';
+                    } else {
+                        badge.innerHTML = '<span class="badge badge-unassigned">{{ unassigned_label }}</span>';
+                    }
+                    setStatus(statusEl, 'Gespeichert', 'ok');
+                })
+                .catch(function (error) { setStatus(statusEl, error.message, 'error'); })
+                .finally(function () { select.disabled = false; });
+        });
+    }
+})();
+</script>
+</body>
+</html>

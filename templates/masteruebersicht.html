@@ -131,6 +131,65 @@
             .status { min-width:0; width:100%; padding:9px 10px; font-size:.9rem; line-height:1.3; }
             .status small { font-size:.76rem; }
         }
+
+        /* Buchungsquote */
+        .booking-print-bar { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:0 0 12px; color:var(--muted); font-size:.84rem; font-weight:700; }
+        .booking-print-btn { padding:7px 10px; border:1px solid #c7d4df; border-radius:5px; background:white; color:var(--blue); text-decoration:none; font-size:.84rem; font-weight:700; }
+        .booking-print-btn:hover, .booking-print-btn:focus-visible { background:var(--blue); border-color:var(--blue); color:white; outline:none; }
+        .booking-panel .panel-heading p { max-width:760px; }
+        .booking-legend { display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:.8rem; white-space:nowrap; }
+        .booking-legend span::before { content:''; display:inline-block; width:10px; height:10px; margin-right:5px; border-radius:2px; vertical-align:-1px; }
+        .booking-legend .q-good::before { background:var(--green); }
+        .booking-legend .q-mid::before { background:var(--amber); }
+        .booking-legend .q-low::before { background:var(--red); }
+        .booking-grid { border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+        .booking-row { display:grid; grid-template-columns:minmax(200px,2.2fr) repeat(3,minmax(90px,1fr)) minmax(170px,1.4fr); align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+        .booking-head { background:#eaf1f6; color:var(--navy); font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.01em; }
+        .booking-head > div:not(:first-child), .booking-row > .num { text-align:center; }
+        .booking-row .num { font-weight:700; white-space:nowrap; }
+        .booking-team { border-bottom:1px solid var(--line); }
+        .booking-team:last-of-type { border-bottom:0; }
+        .booking-team > summary { list-style:none; cursor:pointer; border-bottom:0; }
+        .booking-team > summary::-webkit-details-marker { display:none; }
+        .booking-team > summary:hover { background:#f7fafc; }
+        .booking-team > summary:focus-visible { outline:3px solid #8ebfe4; outline-offset:-3px; }
+        .booking-team-name { display:flex; align-items:center; gap:9px; color:var(--navy); font-weight:800; }
+        .booking-team-name::before { content:'›'; display:inline-block; width:14px; color:var(--blue); font-size:1.3rem; line-height:1; transition:transform .15s; }
+        .booking-team[open] .booking-team-name::before { transform:rotate(90deg); }
+        .booking-team-name small { color:var(--muted); font-weight:400; }
+        .booking-quote { display:flex; align-items:center; justify-content:flex-end; gap:9px; font-weight:800; white-space:nowrap; }
+        .booking-quote-bar { flex:0 0 80px; height:9px; border-radius:5px; background:#e3eaf0; overflow:hidden; }
+        .booking-quote-bar i { display:block; height:100%; border-radius:inherit; }
+        .booking-quote-value { min-width:52px; text-align:right; }
+        .booking-quote.empty { color:#9aa9b5; font-weight:400; }
+        .booking-employees { background:#fbfdfe; border-top:1px solid var(--line); }
+        .booking-employees .booking-row { padding:8px 14px 8px 37px; font-size:.95rem; }
+        .booking-employees .booking-row:last-child { border-bottom:0; }
+        .booking-employee-name small { display:block; color:var(--muted); font-size:.78rem; }
+        .booking-employee-name .inactive { color:var(--red); }
+        .booking-input-wrap { display:flex; align-items:center; justify-content:center; gap:6px; }
+        .booking-input { width:84px; padding:7px 8px; border:1px solid #c7d4df; border-radius:5px; font:inherit; font-weight:700; text-align:right; }
+        .booking-input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px #d4e7f6; }
+        .booking-input.error { border-color:var(--red); background:#fff3f1; }
+        .booking-save-state { width:16px; font-size:.85rem; }
+        .booking-save-state.ok { color:var(--green); }
+        .booking-save-state.err { color:var(--red); }
+        .booking-total { background:#f5f8fb; font-weight:800; border-top:2px solid #bfd0dd; border-bottom:0; }
+        .booking-total > div:first-child { color:var(--navy); }
+        .booking-empty-team { padding:12px 37px; color:var(--muted); font-size:.9rem; }
+        .booking-message { min-height:1.2em; margin:10px 0 0; color:var(--red); font-size:.85rem; }
+        .booking-panel .trend-card { margin-top:18px; }
+        .trend-target { stroke:var(--green); stroke-width:1.5; stroke-dasharray:6 5; }
+        .trend-target-label { fill:var(--green); font-size:11px; font-weight:700; }
+        @media(max-width:760px) {
+            .booking-row { grid-template-columns:1fr 1fr; gap:6px 12px; }
+            .booking-row > :first-child { grid-column:1 / -1; }
+            .booking-head { display:none; }
+            .booking-row > .num, .booking-row > .booking-input-wrap { justify-content:space-between; display:flex; text-align:right; }
+            .booking-row > [data-label]::before { content:attr(data-label); color:var(--muted); font-size:.82rem; font-weight:700; }
+            .booking-quote { grid-column:1 / -1; justify-content:space-between; }
+            .booking-employees .booking-row { padding-left:22px; }
+        }
     </style>
 </head>
 <body>
@@ -147,7 +206,7 @@
         <button id="previousWeek" type="button" aria-label="Vorherige Kalenderwoche">‹</button>
         <div>
             <strong class="week-label">KW {{ '%02d'|format(selected_week) }}</strong>
-            <span class="week-caption">{{ selected_year }} · Nur Lesemodus</span>
+            <span class="week-caption">{{ selected_year }} · Teamzahlen schreibgeschützt · Buchungen bearbeitbar</span>
         </div>
         <button id="nextWeek" type="button" aria-label="Nächste Kalenderwoche">›</button>
     </section>
@@ -212,7 +271,28 @@
             </table>
         </div>
         <div class="legend"><span class="legend-checked">Meldung abgegeben</span><span class="legend-open">Meldung offen</span><span class="legend-na">Vergangene oder zukünftige Woche</span></div>
-        <p class="footnote">Die Übersicht ist schreibgeschützt. Änderungen an Anwesenheit und Meldungen erfolgen in der jeweiligen Teamleiteransicht.</p>
+        <p class="footnote">Die Teamzahlen sind schreibgeschützt. Änderungen an Anwesenheit und Meldungen erfolgen in der jeweiligen Teamleiteransicht.</p>
+    </section>
+
+    <section class="panel booking-panel" aria-labelledby="booking-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 id="booking-heading">Buchungsquote KW {{ '%02d'|format(selected_week) }}</h2>
+                <p>Gebuchte Stunden je Mitarbeiter im Verhältnis zu den geleisteten Anwesenheitsstunden (Wochenstunden abzüglich Urlaub/Krank). Team aufklappen, um Stunden einzutragen. Leeres Feld = nicht erfasst; die Teamquote berücksichtigt nur erfasste Mitarbeiter.</p>
+            </div>
+            <div class="booking-legend"><span class="q-good">≥ 90 %</span><span class="q-mid">75–90 %</span><span class="q-low">&lt; 75 %</span></div>
+        </div>
+        <div class="booking-print-bar" aria-label="A3-Aushang je Team drucken">
+            <span>A3-Aushang drucken:</span>
+            {% for team in teams %}<a class="booking-print-btn" target="_blank" rel="noopener" href="{{ url_for('teamleiter_booking_print', team_name=team) }}?year={{ selected_year }}&amp;week={{ selected_week }}">🖨 {{ team }}</a>{% endfor %}
+        </div>
+        <div class="booking-grid" id="bookingGrid" role="region" aria-live="polite"></div>
+        <p class="booking-message" id="bookingMessage" role="alert"></p>
+        <article class="trend-card">
+            <h3>Buchungsquote im Verlauf</h3>
+            <span class="trend-card-note">Gebuchte Stunden / Anwesenheitsstunden je Kalenderwoche · Ziel 90 %</span>
+            <div class="trend-plot" id="bookingChart"></div>
+        </article>
     </section>
 
     <section class="panel longterm-panel" aria-labelledby="longterm-heading">
@@ -322,6 +402,215 @@
     document.querySelectorAll('[data-chart]').forEach(chart => {
         chart.innerHTML = makeSvg(chart.dataset.chart);
     });
+})();
+
+(function () {
+    const overview = {{ booking_overview|tojson }};
+    const history = {{ booking_history|tojson }};
+    const teams = {{ teams|tojson }};
+    const weekParam = overview.year + '-KW-' + String(overview.week).padStart(2, '0');
+    const grid = document.getElementById('bookingGrid');
+    const message = document.getElementById('bookingMessage');
+    const chartBox = document.getElementById('bookingChart');
+    const colors = ['#1a60a1', '#138a56', '#c27b00', '#8b5cf6', '#c0392b', '#0891b2'];
+    const openTeams = new Set();
+
+    const fmt = (value, digits) => (value === null || value === undefined || !Number.isFinite(value)) ? '–'
+        : value.toLocaleString('de-DE', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    const quoteColor = q => q >= 90 ? 'var(--green)' : (q >= 75 ? 'var(--amber)' : 'var(--red)');
+    const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function quoteHtml(q) {
+        if (q === null || q === undefined || !Number.isFinite(q)) {
+            return '<div class="booking-quote empty" data-label="Quote"><span class="booking-quote-value">–</span></div>';
+        }
+        const width = Math.min(q, 100);
+        return '<div class="booking-quote" data-label="Quote" style="color:' + quoteColor(q) + '">'
+            + '<span class="booking-quote-bar"><i style="width:' + width + '%;background:' + quoteColor(q) + '"></i></span>'
+            + '<span class="booking-quote-value">' + fmt(q, 0) + ' %</span></div>';
+    }
+
+    function recalc() {
+        const totals = { booked: 0, worked_booked: 0, worked: 0, entered: 0, employee_count: 0 };
+        overview.teams.forEach(team => {
+            const sum = { booked: 0, worked_booked: 0, worked: 0, entered: 0, employee_count: 0 };
+            team.employees.forEach(emp => {
+                emp.quote = (emp.booked !== null && emp.worked) ? emp.booked / emp.worked * 100 : null;
+                sum.employee_count += 1;
+                sum.worked += emp.worked;
+                if (emp.booked !== null) { sum.entered += 1; sum.booked += emp.booked; sum.worked_booked += emp.worked; }
+            });
+            Object.assign(team, sum, { quote: (sum.entered && sum.worked_booked) ? sum.booked / sum.worked_booked * 100 : null });
+            Object.keys(totals).forEach(k => { totals[k] += sum[k]; });
+        });
+        totals.quote = (totals.entered && totals.worked_booked) ? totals.booked / totals.worked_booked * 100 : null;
+        overview.totals = totals;
+
+        // Aktuelle KW im Verlauf live nachziehen (letzter Punkt = ausgewählte KW).
+        const point = history[history.length - 1];
+        if (point && point.year === overview.year && point.week === overview.week) {
+            point.teams = {};
+            overview.teams.forEach(team => {
+                if (team.entered) point.teams[team.team] = { booked: team.booked, worked: team.worked_booked, quote: team.quote };
+            });
+            point.total = totals.entered ? { booked: totals.booked, worked: totals.worked_booked, quote: totals.quote } : null;
+        }
+    }
+
+    function summaryCells(row, label) {
+        return '<div class="num" data-label="Erfasst">' + row.entered + ' / ' + row.employee_count + '</div>'
+            + '<div class="num" data-label="Gebucht">' + fmt(row.entered ? row.booked : null, 1) + ' h</div>'
+            + '<div class="num" data-label="Anwesend (erfasst)">' + fmt(row.entered ? row.worked_booked : null, 1) + ' h</div>'
+            + quoteHtml(row.quote);
+    }
+
+    function updateSummaries() {
+        overview.teams.forEach((team, index) => {
+            const summary = grid.querySelector('[data-team-summary="' + index + '"]');
+            if (summary) summary.innerHTML = '<div class="booking-team-name">' + esc(team.team) + '</div>' + summaryCells(team);
+            team.employees.forEach(emp => {
+                const cell = grid.querySelector('[data-emp-quote="' + CSS.escape(emp.id) + '"]');
+                if (cell) cell.outerHTML = quoteHtml(emp.quote).replace('class="booking-quote', 'data-emp-quote="' + esc(emp.id) + '" class="booking-quote');
+            });
+        });
+        const total = grid.querySelector('[data-total]');
+        if (total) total.innerHTML = '<div>Gesamt</div>' + summaryCells(overview.totals);
+        drawChart();
+    }
+
+    function render() {
+        let html = '<div class="booking-row booking-head"><div>Team / Mitarbeiter</div><div>Erfasst · Soll</div><div>Gebucht</div><div>Anwesend</div><div style="text-align:right">Quote</div></div>';
+        overview.teams.forEach((team, index) => {
+            html += '<details class="booking-team" data-team-index="' + index + '"' + (openTeams.has(index) ? ' open' : '') + '>'
+                + '<summary class="booking-row" data-team-summary="' + index + '"></summary><div class="booking-employees">';
+            if (!team.employees.length) {
+                html += '<div class="booking-empty-team">Keine aktiven Mitarbeiter in diesem Team.</div>';
+            }
+            team.employees.forEach(emp => {
+                const value = emp.booked === null ? '' : fmt(emp.booked, emp.booked % 1 ? 2 : 0).replace(/\./g, '');
+                html += '<div class="booking-row">'
+                    + '<div class="booking-employee-name">' + esc(emp.name)
+                    + '<small>Pers.-Nr. ' + esc(emp.personnel_number) + ' · ' + fmt(emp.weekly_hours, 1) + ' h/Woche'
+                    + (emp.active ? '' : ' · <span class="inactive">inaktiv</span>') + '</small></div>'
+                    + '<div class="num" data-label="Wochenstunden">' + fmt(emp.weekly_hours, 1) + ' h</div>'
+                    + '<div class="booking-input-wrap" data-label="Gebucht">'
+                    + '<input class="booking-input" type="text" inputmode="decimal" autocomplete="off" '
+                    + 'aria-label="Gebuchte Stunden ' + esc(emp.name) + '" data-emp="' + esc(emp.id) + '" data-team="' + index + '" value="' + value + '">'
+                    + '<span class="booking-save-state" aria-hidden="true"></span></div>'
+                    + '<div class="num" data-label="Anwesend">' + fmt(emp.worked, 1) + ' h</div>'
+                    + quoteHtml(emp.quote).replace('class="booking-quote', 'data-emp-quote="' + esc(emp.id) + '" class="booking-quote')
+                    + '</div>';
+            });
+            html += '</div></details>';
+        });
+        html += '<div class="booking-row booking-total" data-total></div>';
+        grid.innerHTML = html;
+        grid.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+            const i = Number(d.dataset.teamIndex);
+            d.open ? openTeams.add(i) : openTeams.delete(i);
+        }));
+        updateSummaries();
+    }
+
+    function parseHours(text) {
+        const clean = text.trim().replace(/\s/g, '').replace(',', '.');
+        if (clean === '') return { clear: true };
+        const value = Number(clean);
+        if (!Number.isFinite(value) || value < 0 || value > 168) return { error: 'Bitte einen Wert zwischen 0 und 168 Stunden eingeben.' };
+        return { value: Math.round(value * 100) / 100 };
+    }
+
+    async function save(input) {
+        const team = overview.teams[Number(input.dataset.team)];
+        const emp = team.employees.find(e => e.id === input.dataset.emp);
+        const state = input.parentElement.querySelector('.booking-save-state');
+        const parsed = parseHours(input.value);
+        if (parsed.error) {
+            input.classList.add('error'); state.className = 'booking-save-state err'; state.textContent = '!';
+            message.textContent = emp.name + ': ' + parsed.error;
+            return;
+        }
+        const newValue = parsed.clear ? null : parsed.value;
+        if (newValue === emp.booked) { input.classList.remove('error'); return; }
+        state.className = 'booking-save-state'; state.textContent = '…';
+        try {
+            const response = await fetch('{{ url_for('teamleiter_booking_api') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ employee_id: emp.id, week: weekParam, hours: newValue })
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.success) throw new Error(result.error || 'Speichern fehlgeschlagen.');
+            emp.booked = result.hours === null || result.hours === undefined ? null : Number(result.hours);
+            input.classList.remove('error');
+            state.className = 'booking-save-state ok'; state.textContent = '✓';
+            message.textContent = '';
+            recalc();
+            updateSummaries();
+        } catch (error) {
+            input.classList.add('error'); state.className = 'booking-save-state err'; state.textContent = '!';
+            message.textContent = emp.name + ': ' + error.message;
+        }
+    }
+
+    grid.addEventListener('change', event => { if (event.target.matches('.booking-input')) save(event.target); });
+    grid.addEventListener('keydown', event => {
+        if (event.target.matches('.booking-input') && event.key === 'Enter') {
+            event.preventDefault();
+            const inputs = Array.from(grid.querySelectorAll('details[open] .booking-input'));
+            const next = inputs[inputs.indexOf(event.target) + 1];
+            next ? next.focus() : event.target.blur();
+        }
+    });
+
+    function drawChart() {
+        const width = 1260, height = 390, pad = { left: 64, right: 22, top: 22, bottom: 72 };
+        const series = ['Gesamt'].concat(teams);
+        const value = (point, name) => {
+            const v = name === 'Gesamt' ? point.total : point.teams[name];
+            return v && Number.isFinite(v.quote) ? v.quote : null;
+        };
+        const all = [];
+        series.forEach(name => history.forEach(p => { const v = value(p, name); if (v !== null) all.push(v); }));
+        if (!all.length) { chartBox.innerHTML = '<div class="trend-empty">Noch keine gebuchten Stunden erfasst.</div>'; return; }
+        const maxValue = Math.max(110, Math.ceil(Math.max(...all) / 10) * 10);
+        const plotW = width - pad.left - pad.right, plotH = height - pad.top - pad.bottom;
+        const x = i => pad.left + (history.length <= 1 ? plotW / 2 : i * plotW / (history.length - 1));
+        const y = v => pad.top + (maxValue - v) * plotH / maxValue;
+        const color = (name, i) => name === 'Gesamt' ? '#0b2945' : colors[(i - 1) % colors.length];
+        let svg = '';
+        history.forEach((p, i) => { svg += '<line class="trend-week-gridline" x1="' + x(i) + '" x2="' + x(i) + '" y1="' + pad.top + '" y2="' + (height - pad.bottom) + '"></line>'; });
+        for (let i = 0; i <= 5; i += 1) {
+            const v = maxValue - i * maxValue / 5, yy = y(v);
+            svg += '<line class="trend-gridline" x1="' + pad.left + '" x2="' + (width - pad.right) + '" y1="' + yy + '" y2="' + yy + '"></line>'
+                + '<text class="trend-axis-label" x="' + (pad.left - 9) + '" y="' + (yy + 4) + '" text-anchor="end">' + Math.round(v) + '%</text>';
+        }
+        svg += '<line class="trend-target" x1="' + pad.left + '" x2="' + (width - pad.right) + '" y1="' + y(90) + '" y2="' + y(90) + '"></line>'
+            + '<text class="trend-target-label" x="' + (width - pad.right - 4) + '" y="' + (y(90) - 6) + '" text-anchor="end">Ziel 90 %</text>';
+        series.forEach((name, si) => {
+            let path = '', dots = '', open = false;
+            history.forEach((p, i) => {
+                const v = value(p, name);
+                if (v === null) { open = false; return; }
+                path += (open ? ' L ' : ' M ') + x(i) + ' ' + y(v);
+                const src = name === 'Gesamt' ? p.total : p.teams[name];
+                dots += '<circle class="trend-point" cx="' + x(i) + '" cy="' + y(v) + '" r="4.5" fill="' + color(name, si) + '"><title>' + esc(name) + ' · ' + p.label + ': '
+                    + fmt(v, 0) + ' % (' + fmt(src.booked, 1) + ' h / ' + fmt(src.worked, 1) + ' h)</title></circle>';
+                open = true;
+            });
+            if (path) svg += '<path class="trend-path' + (name === 'Gesamt' ? ' total' : '') + '" stroke="' + color(name, si) + '" d="' + path + '"></path>' + dots;
+        });
+        history.forEach((p, i) => { svg += '<text class="trend-week-label" transform="translate(' + (x(i) + 3) + ',' + (height - pad.bottom + 16) + ') rotate(55)" text-anchor="start">' + p.label + '</text>'; });
+        const legend = series.map((name, si) => {
+            let last = null;
+            for (let i = history.length - 1; i >= 0 && last === null; i -= 1) last = value(history[i], name);
+            return '<span class="trend-legend-item"><span class="trend-legend-swatch" style="background:' + color(name, si) + '"></span>' + esc(name) + ': <strong>' + (last === null ? 'keine Daten' : fmt(last, 0) + ' %') + '</strong></span>';
+        }).join('');
+        chartBox.innerHTML = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="img" aria-label="Verlauf der Buchungsquote">' + svg + '</svg><div class="trend-legend">' + legend + '</div>';
+    }
+
+    recalc();
+    render();
 })();
 
 (function () {

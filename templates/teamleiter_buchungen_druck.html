@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Buchungsquote {{ team }} · KW {{ '%02d'|format(selected_week) }}/{{ selected_year }}</title>
+    <style>
+        @page { size: A3 landscape; margin: 10mm; }
+        :root { --navy:#0b2945; --blue:#1a60a1; --line:#c9d6e0; --soft:#f2f6f9; --green:#138a56; --amber:#c27b00; --red:#c0392b; --ink:#172b3a; --muted:#5b6e7e; }
+        * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        html, body { margin:0; padding:0; }
+        body { font-family:Arial, Helvetica, sans-serif; color:var(--ink); background:#d9e0e6; }
+
+        /* Bildschirm: Werkzeugleiste und Blattvorschau */
+        .toolbar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:12px 20px; background:var(--navy); color:white; font-size:14px; }
+        .toolbar strong { margin-right:auto; font-size:15px; }
+        .toolbar button, .toolbar a { padding:9px 14px; border:1px solid #6f93b5; border-radius:5px; background:white; color:var(--navy); font:inherit; font-weight:700; text-decoration:none; cursor:pointer; }
+        .toolbar button.primary { background:#2f7fc5; border-color:#2f7fc5; color:white; }
+        .toolbar button:focus-visible, .toolbar a:focus-visible { outline:3px solid #8ebfe4; outline-offset:2px; }
+        .toolbar .hint { width:100%; color:#c3d4e3; font-size:12.5px; }
+        .sheet-wrap { padding:24px; overflow:auto; }
+        .sheet { width:400mm; height:277mm; margin:0 auto; padding:0; background:white; box-shadow:0 6px 24px rgba(11,41,69,.25); display:grid; grid-template-rows:auto 1fr auto; overflow:hidden; }
+
+        @media print {
+            body { background:white; }
+            .toolbar { display:none; }
+            .sheet-wrap { padding:0; overflow:visible; }
+            .sheet { margin:0; box-shadow:none; page-break-after:avoid; break-after:avoid; }
+        }
+
+        /* Kopfzeile */
+        .sheet-head { display:flex; align-items:flex-end; justify-content:space-between; gap:10mm; padding:7mm 9mm 5mm; background:var(--navy); color:white; }
+        .sheet-head .eyebrow { display:block; color:#a9c3da; font-size:13pt; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+        .sheet-head h1 { margin:1.5mm 0 0; color:white; font-size:40pt; line-height:1; }
+        .sheet-head .week { text-align:right; }
+        .sheet-head .week strong { display:block; font-size:34pt; line-height:1; }
+        .sheet-head .week span { display:block; margin-top:2mm; color:#c3d4e3; font-size:13pt; }
+
+        /* Inhalt */
+        .sheet-body { display:grid; overflow:hidden; grid-template-columns:138mm 1fr; gap:8mm; min-height:0; padding:7mm 9mm 0; }
+        .left { display:grid; grid-template-rows:auto 1fr; gap:7mm; min-height:0; }
+        .box { border:0.5mm solid var(--line); border-radius:3mm; background:white; }
+        .box h2 { margin:0 0 2mm; color:var(--navy); font-size:15pt; }
+        .box .note { margin:0; color:var(--muted); font-size:10.5pt; }
+
+        .kpi { padding:6mm 7mm; border-width:1.2mm; text-align:center; }
+        .kpi .label { color:var(--navy); font-size:17pt; font-weight:800; }
+        .kpi .value { margin:1mm 0 1mm; font-size:110pt; font-weight:900; line-height:1; letter-spacing:-.02em; }
+        .kpi .status { display:inline-block; padding:1.5mm 5mm; border-radius:20mm; color:white; font-size:15pt; font-weight:800; }
+        .kpi .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:3mm; margin-top:5mm; padding-top:4mm; border-top:0.4mm solid var(--line); }
+        .kpi .facts div { color:var(--muted); font-size:10.5pt; font-weight:700; text-transform:uppercase; }
+        .kpi .facts strong { display:block; margin-top:1mm; color:var(--ink); font-size:19pt; text-transform:none; }
+        .kpi.empty .value { color:#9aa9b5; font-size:60pt; }
+
+        .trend { min-height:0; overflow:hidden; padding:5mm 6mm 3mm; }
+        .trend svg { display:block; width:100%; height:96mm; margin-top:2mm; }
+
+        .right { min-height:0; overflow:hidden; }
+        table { width:100%; border-collapse:collapse; table-layout:fixed; }
+        col.c-name { width:auto; } col.c-pnr { width:30mm; } col.c-h { width:31mm; } col.c-q { width:64mm; }
+        th { white-space:nowrap; padding:2.6mm 3mm; background:var(--navy); color:white; font-size:11pt; text-align:right; text-transform:uppercase; letter-spacing:.02em; }
+        th:first-child { text-align:left; border-top-left-radius:2mm; }
+        th:last-child { border-top-right-radius:2mm; }
+        td { padding:var(--row-pad, 2.4mm) 3mm; border-bottom:0.3mm solid var(--line); font-size:var(--row-font, 15pt); text-align:right; white-space:nowrap; }
+        td.name { overflow:hidden; text-align:left; text-overflow:ellipsis; font-weight:700; }
+        td.pnr { color:var(--muted); }
+        tbody tr:nth-child(even) td { background:var(--soft); }
+        tr.not-entered td { color:#8597a5; }
+        tr.not-entered td.name { font-weight:400; }
+        tfoot td { padding:3mm; border-top:0.8mm solid var(--navy); border-bottom:0; background:#e6eef4; color:var(--navy); font-size:var(--row-font, 15pt); font-weight:900; }
+        .quote { display:flex; align-items:center; justify-content:flex-end; gap:3mm; font-weight:900; }
+        .quote .bar { flex:0 0 30mm; height:4.2mm; border-radius:2mm; background:#e3eaf0; overflow:hidden; }
+        .quote .bar i { display:block; height:100%; border-radius:inherit; }
+        .quote .val { min-width:19mm; }
+        .q-good { color:var(--green); } .q-mid { color:var(--amber); } .q-low { color:var(--red); }
+        .bg-good { background:var(--green); } .bg-mid { background:var(--amber); } .bg-low { background:var(--red); } .bg-none { background:#9aa9b5; }
+        .bd-good { border-color:var(--green); } .bd-mid { border-color:var(--amber); } .bd-low { border-color:var(--red); }
+        .empty-team { padding:10mm; color:var(--muted); font-size:15pt; text-align:center; }
+
+        /* Fußzeile */
+        .sheet-foot { display:flex; justify-content:space-between; gap:8mm; padding:4mm 9mm 5mm; color:var(--muted); font-size:10pt; }
+        .legend { display:flex; gap:6mm; white-space:nowrap; }
+        .legend span::before { content:''; display:inline-block; width:3.2mm; height:3.2mm; margin-right:1.5mm; border-radius:.6mm; vertical-align:-.4mm; }
+        .legend .l-good::before { background:var(--green); } .legend .l-mid::before { background:var(--amber); } .legend .l-low::before { background:var(--red); }
+    </style>
+</head>
+<body>
+{% macro qclass(q) -%}{% if q is none %}none{% elif q >= 90 %}good{% elif q >= 75 %}mid{% else %}low{% endif %}{%- endmacro %}
+{% macro de(v, d=1) -%}{% if v is none %}–{% else %}{{ ('{:,.%df}' % d).format(v).replace(',', 'X').replace('.', ',').replace('X', '.') }}{% endif %}{%- endmacro %}
+{% set q = team_row.quote %}
+{% set n = employees|length %}
+
+<div class="toolbar" role="toolbar" aria-label="Druckoptionen">
+    <strong>A3-Aushang · {{ team }} · KW {{ '%02d'|format(selected_week) }}/{{ selected_year }}</strong>
+    <button type="button" class="primary" id="printBtn">Drucken / als PDF speichern</button>
+    <a href="{{ url_for('teamleiter_master') }}?year={{ selected_year }}&amp;week={{ selected_week }}">Zurück zur Übersicht</a>
+    <span class="hint">Im Druckdialog: Papierformat <b>A3</b>, Ausrichtung <b>Querformat</b>, Ränder <b>Standard/Keine</b>, „Hintergrundgrafiken“ <b>aktivieren</b>. Für PDF als Ziel „Als PDF speichern“ wählen.</span>
+</div>
+
+<div class="sheet-wrap">
+<article class="sheet" style="{% if n > 32 %}--row-font:9pt;--row-pad:.7mm;{% elif n > 24 %}--row-font:10.5pt;--row-pad:1.1mm;{% elif n > 18 %}--row-font:12pt;--row-pad:1.5mm;{% elif n > 12 %}--row-font:14pt;--row-pad:2mm;{% else %}--row-font:16pt;--row-pad:3mm;{% endif %}">
+    <header class="sheet-head">
+        <div>
+            <span class="eyebrow">Buchungsquote · Teamboard</span>
+            <h1>{{ team }}</h1>
+        </div>
+        <div class="week">
+            <strong>KW {{ '%02d'|format(selected_week) }} / {{ selected_year }}</strong>
+            <span>{{ week_start.strftime('%d.%m.') }} – {{ week_end.strftime('%d.%m.%Y') }}</span>
+        </div>
+    </header>
+
+    <div class="sheet-body">
+        <div class="left">
+            <section class="box kpi {% if q is none %}empty{% else %}bd-{{ qclass(q) }}{% endif %}">
+                <div class="label">Teamquote der Woche</div>
+                {% if q is none %}
+                    <div class="value">–</div>
+                    <span class="status bg-none">Noch keine Buchungen erfasst</span>
+                {% else %}
+                    <div class="value q-{{ qclass(q) }}">{{ de(q, 0) }} %</div>
+                    <span class="status bg-{{ qclass(q) }}">{% if q >= 90 %}Ziel erreicht{% elif q >= 75 %}Knapp unter Ziel{% else %}Unter Ziel{% endif %}</span>
+                {% endif %}
+                <div class="facts">
+                    <div>Gebucht<strong>{{ de(team_row.booked if team_row.entered else none) }} h</strong></div>
+                    <div>Anwesend<strong>{{ de(team_row.worked_booked if team_row.entered else none) }} h</strong></div>
+                    <div>Erfasst<strong>{{ team_row.entered }} / {{ team_row.employee_count }}</strong></div>
+                </div>
+            </section>
+
+            <section class="box trend">
+                <h2>Verlauf letzte {{ history_weeks }} Wochen</h2>
+                <p class="note">Gebuchte Stunden / Anwesenheitsstunden · Ziellinie 90 %</p>
+                <svg id="trend" viewBox="0 0 520 380" role="img" aria-label="Verlauf der Teamquote"></svg>
+            </section>
+        </div>
+
+        <div class="right">
+            {% if not employees %}
+                <div class="box empty-team">Keine Mitarbeiter in diesem Team.</div>
+            {% else %}
+            <table>
+                <colgroup><col class="c-name"><col class="c-pnr"><col class="c-h"><col class="c-h"><col class="c-q"></colgroup>
+                <thead>
+                    <tr><th>Mitarbeiter</th><th>Pers.-Nr.</th><th>Anwesend</th><th>Gebucht</th><th>Quote</th></tr>
+                </thead>
+                <tbody>
+                {% for emp in employees %}
+                    {% set eq = emp.quote %}
+                    <tr class="{% if emp.booked is none %}not-entered{% endif %}">
+                        <td class="name">{{ emp.name }}{% if not emp.active %} (inaktiv){% endif %}</td>
+                        <td class="pnr">{{ emp.personnel_number }}</td>
+                        <td>{{ de(emp.worked) }} h</td>
+                        <td>{% if emp.booked is none %}nicht erfasst{% else %}{{ de(emp.booked) }} h{% endif %}</td>
+                        <td>
+                            {% if eq is none %}–{% else %}
+                            <div class="quote q-{{ qclass(eq) }}">
+                                <span class="bar"><i class="bg-{{ qclass(eq) }}" style="width:{{ [eq, 100]|min }}%"></i></span>
+                                <span class="val">{{ de(eq, 0) }} %</span>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="name">Team gesamt</td>
+                        <td></td>
+                        <td>{{ de(team_row.worked_booked if team_row.entered else none) }} h</td>
+                        <td>{{ de(team_row.booked if team_row.entered else none) }} h</td>
+                        <td>{% if q is none %}–{% else %}<div class="quote q-{{ qclass(q) }}"><span class="bar"><i class="bg-{{ qclass(q) }}" style="width:{{ [q, 100]|min }}%"></i></span><span class="val">{{ de(q, 0) }} %</span></div>{% endif %}</td>
+                    </tr>
+                </tfoot>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="sheet-foot">
+        <span>Quote = gebuchte Stunden ÷ Anwesenheitsstunden (Wochenstunden abzüglich Urlaub/Krank). Teamquote nur über erfasste Mitarbeiter.</span>
+        <span class="legend"><span class="l-good">≥ 90 %</span><span class="l-mid">75–90 %</span><span class="l-low">&lt; 75 %</span></span>
+        <span>Stand: {{ printed_at.strftime('%d.%m.%Y %H:%M') }}</span>
+    </footer>
+</article>
+</div>
+
+<script>
+(function () {
+    const history = {{ team_history|tojson }};
+    const svg = document.getElementById('trend');
+    const W = 520, H = 380, pad = { l: 46, r: 10, t: 26, b: 34 };
+    const fmt = v => Math.round(v).toLocaleString('de-DE');
+    const color = q => q >= 90 ? '#138a56' : (q >= 75 ? '#c27b00' : '#c0392b');
+    const values = history.map(p => (p.quote === null || p.quote === undefined) ? null : p.quote);
+    const known = values.filter(v => v !== null);
+    const max = Math.max(120, Math.ceil(Math.max(0, ...known) / 20) * 20);
+    const step = max <= 120 ? 20 : 40;
+    const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+    const y = v => pad.t + (max - v) * plotH / max;
+    const slot = plotW / Math.max(history.length, 1);
+    const barW = Math.min(slot * 0.7, 52);
+    let out = '';
+    for (let v = 0; v <= max; v += step) {
+        const yy = y(v);
+        out += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + yy + '" y2="' + yy + '" stroke="#dbe5eb" stroke-width="1"/>'
+            + '<text x="' + (pad.l - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="12" fill="#5b6e7e">' + fmt(v) + '%</text>';
+    }
+    history.forEach((p, i) => {
+        const cx = pad.l + slot * i + slot / 2;
+        const v = values[i];
+        const last = i === history.length - 1;
+        if (v === null) {
+            out += '<text x="' + cx + '" y="' + (y(0) - 8) + '" text-anchor="middle" font-size="12" fill="#9aa9b5">–</text>';
+        } else {
+            const top = y(Math.min(v, max));
+            out += '<rect x="' + (cx - barW / 2) + '" y="' + top + '" width="' + barW + '" height="' + (y(0) - top) + '" rx="3" fill="' + color(v) + '"' + (last ? '' : ' fill-opacity="0.78"') + '/>'
+                + '<text x="' + cx + '" y="' + (top + (last ? 22 : 19)) + '" text-anchor="middle" font-size="' + (last ? 17 : 14) + '" font-weight="800" fill="#ffffff">' + fmt(v) + '%</text>';
+        }
+        out += '<text x="' + cx + '" y="' + (H - pad.b + 18) + '" text-anchor="middle" font-size="12.5" font-weight="' + (last ? 800 : 400) + '" fill="#172b3a">' + p.label.replace(/\/\d+$/, '') + '</text>';
+    });
+    out += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(0) + '" y2="' + y(0) + '" stroke="#8aa0b2" stroke-width="1.2"/>'
+        + '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(90) + '" y2="' + y(90) + '" stroke="#138a56" stroke-width="2" stroke-dasharray="7 5"/>'
+        + '<text x="' + (W - pad.r) + '" y="' + (y(90) - 5) + '" text-anchor="end" font-size="12" font-weight="800" fill="#138a56">Ziel 90 %</text>';
+    if (!known.length) {
+        out += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="16" fill="#5b6e7e">Noch keine Buchungen im Zeitraum</text>';
+    }
+    svg.innerHTML = out;
+
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    // Druckdialog automatisch öffnen, sobald Layout und Diagramm stehen.
+    if (new URLSearchParams(window.location.search).get('autoprint') !== '0') {
+        window.addEventListener('load', () => setTimeout(() => window.print(), 300));
+    }
+})();
+</script>
+</body>
+</html>
