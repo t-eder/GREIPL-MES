@@ -908,11 +908,108 @@ HAK_MONITOR_NAME = 'HAK'
 HAK_MONITOR_REFRESH_SECONDS = 300
 
 
-def _monitor_job(job):
+ENDMONTAGE_NO_ENTRY_TEXT = 'Keine Endmontage hinterlegt'
+
+
+def _serial_ranges_from_job(job):
+    """Seriennummernbereiche einer HAK-Zeile als Liste (von, bis)."""
+    firsts = [x for x in _text(job.get('SerienNr')).split(', ') if x]
+    lasts = [x for x in _text(job.get('SerienNrBis')).split(', ') if x]
+    ranges = []
+    for index, first in enumerate(firsts):
+        last = lasts[index] if index < len(lasts) else first
+        ranges.append((first, last))
+    return ranges
+
+
+def _serial_ranges_overlap(a, b):
+    """Numerische Bereiche ueberlappen sich; nicht-numerische Nummern muessen exakt gleich sein."""
+    (a_from, a_to), (b_from, b_to) = a, b
+    if a_from.isdigit() and a_to.isdigit() and b_from.isdigit() and b_to.isdigit():
+        return int(a_from) <= int(b_to) and int(b_from) <= int(a_to)
+    return a_from == b_from and a_to == b_to
+
+
+def get_endmontage_entries(lower_monday):
+    """Endmontage-Zeilen (PmNr 2440-14) mit Teil-Nr., Bezeichnung und Seriennummernbereichen.
+
+    Offene Endmontagen sowie solche mit Endtermin ab lower_monday. Die Seriennummern stehen
+    in den Erzeugniszeilen (Typ E) derselben Endmontage-FA.
+    """
+    conn = None
+    try:
+        conn = pyodbc.connect(connectionString)
+        conn.timeout = 60
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT DISTINCT LTRIM(RTRIM(CONVERT(nvarchar(100), F.Auftrag))) AS Auftrag,
+                   F.Teil, T.Bez
+            FROM INFRADB.dbo.FAPOS AS F WITH (NOLOCK)
+            JOIN INFRADB.dbo.TEILE AS T WITH (NOLOCK)
+              ON T.Teil = F.Teil
+            WHERE F.Typ = 'A'
+              AND F.PmNr = ?
+              AND F.Stat <> 'Z'
+              AND (F.Zustand < 60 OR F.EndTermPlan >= ?)
+        """, (ENDMONTAGE_CODE, lower_monday))
+        base = [(_fa_key(row[0]), _text(row[1]), _text(row[2])) for row in cursor.fetchall()]
+        orders = sorted({order for order, part, _ in base if order})
+        serials = defaultdict(list)
+        chunk_size = 500
+        for start in range(0, len(orders), chunk_size):
+            chunk = orders[start:start + chunk_size]
+            placeholders = ', '.join('?' for _ in chunk)
+            cursor.execute(f"""
+                SELECT LTRIM(RTRIM(CONVERT(nvarchar(100), E.Auftrag))) AS Auftrag,
+                       E.SerienNr, E.SerienNrBis
+                FROM INFRADB.dbo.FAPOS AS E WITH (NOLOCK)
+                WHERE E.Typ = 'E'
+                  AND LTRIM(RTRIM(CONVERT(nvarchar(100), E.Auftrag))) IN ({placeholders})
+            """, tuple(chunk))
+            for row in cursor.fetchall():
+                first = _text(row[1])
+                if first:
+                    serials[_fa_key(row[0])].append((first, _text(row[2]) or first))
+        entries = []
+        seen = set()
+        for order, part, description in base:
+            if not part or (order, part) in seen:
+                continue
+            seen.add((order, part))
+            entries.append({'part': part, 'description': description,
+                            'ranges': serials.get(order, [])})
+        return entries
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def _matching_endmontage(job, entries):
+    """Endmontagen, deren Seriennummern sich mit der HAK-Zeile ueberschneiden."""
+    job_ranges = _serial_ranges_from_job(job)
+    if not job_ranges:
+        return []
+    matches = []
+    for entry in entries:
+        if any(_serial_ranges_overlap(job_range, entry_range)
+               for job_range in job_ranges for entry_range in entry['ranges']):
+            matches.append(entry)
+    return matches
+
+
+def _format_monitor_date(value):
+    return value.strftime('%d.%m.%Y') if hasattr(value, 'strftime') else ''
+
+
+def _monitor_job(job, endmontage_entries=None):
     """Wandelt einen Wochenplan-Auftrag in JSON-freundliche Monitorwerte um."""
     manufactured = job.get('MngGefertigt')
+    matches = _matching_endmontage(job, endmontage_entries or [])
+    endm_parts = ', '.join(dict.fromkeys(entry['part'] for entry in matches))
+    endm_descriptions = ', '.join(dict.fromkeys(entry['description'] for entry in matches if entry['description']))
     return {
         'start': job['Start'].strftime('%d.%m.%Y') if hasattr(job.get('Start'), 'strftime') else _text(job.get('Start')),
+        'date': _format_monitor_date(job.get('Ende') if job.get('PmNr') == ENDMONTAGE_CODE else job.get('Start')),
         'order': _text(job.get('Auftrag')),
         'status': _text(job.get('Zustand')),
         'part': _text(job.get('Teil')),
@@ -923,18 +1020,72 @@ def _monitor_job(job):
         'project_name': _text(job.get('Projektbezeichnung')) or '—',
         'serial': '-'.join(filter(None, [_text(job.get('SerienNr')), _text(job.get('SerienNrBis'))])) or '—',
         'comment': _text(job.get('Kommentar')),
+        'endm_part': endm_parts if matches else '',
+        'endm_description': endm_descriptions if matches else ENDMONTAGE_NO_ENTRY_TEXT,
+        'steps': [
+            {'label': 'Linie', 'done': bool(job.get('LinieFertig'))},
+            {'label': 'Prüfung', 'done': bool(job.get('PruefungFertig'))},
+            {'label': 'Verpackt', 'done': bool(job.get('Verpackt'))},
+        ],
     }
 
 
-def _get_hak_monitor_payload(now=None):
-    """Liest die HAK-Daten fuer Rueckstand, aktuelle und naechste KW."""
+# Zwischenspeicher fuer die Monitore: Alle drei Monitore nutzen dieselbe grosse
+# ERP-Abfrage. Das Ergebnis wird kurz im Arbeitsspeicher gehalten, damit mehrere
+# Bildschirme nicht gleichzeitig dieselbe Abfrage ausfuehren. Bemerkungen und
+# Verpackt-Haken (App-DB) werden weiterhin bei jedem Aufruf frisch gelesen.
+MONITOR_CACHE_SECONDS = 120
+_MONITOR_CACHE = {}
+_MONITOR_CACHE_LOCK = threading.Lock()
+_MONITOR_CACHE_KEY_LOCKS = {}
+
+
+def _monitor_cached(key, loader):
+    """Liefert einen gespeicherten Wert oder laedt ihn neu (je Schluessel nur eine Abfrage gleichzeitig)."""
+    with _MONITOR_CACHE_LOCK:
+        entry = _MONITOR_CACHE.get(key)
+        if entry is not None and time.monotonic() - entry[0] < MONITOR_CACHE_SECONDS:
+            return entry[1]
+        key_lock = _MONITOR_CACHE_KEY_LOCKS.setdefault(key, threading.Lock())
+    with key_lock:
+        # Waehrenddessen kann ein anderer Aufruf den Wert bereits geladen haben.
+        with _MONITOR_CACHE_LOCK:
+            entry = _MONITOR_CACHE.get(key)
+            if entry is not None and time.monotonic() - entry[0] < MONITOR_CACHE_SECONDS:
+                _debug_emob(f'Monitor-Cache genutzt: {key!r}')
+                return entry[1]
+        value = loader()
+        with _MONITOR_CACHE_LOCK:
+            # Veraltete Eintraege entfernen, damit der Speicher nicht waechst.
+            now_mono = time.monotonic()
+            for old_key in [k for k, (stamp, _) in _MONITOR_CACHE.items()
+                            if now_mono - stamp >= MONITOR_CACHE_SECONDS]:
+                _MONITOR_CACHE.pop(old_key, None)
+            _MONITOR_CACHE[key] = (now_mono, value)
+        return value
+
+
+MONITOR_CONFIGS = {
+    '2440-18': {'title': 'Montage HAK', 'cell_name': 'HAK', 'show_endm': True, 'show_steps': False, 'date_label': 'Startdatum'},
+    '2440-17': {'title': 'Montage Anschlussmodul', 'cell_name': 'Anschlussmodul', 'show_endm': True, 'show_steps': False, 'date_label': 'Startdatum'},
+    '2440-14': {'title': 'Endmontage Linie', 'cell_name': 'Endmontage Linie', 'show_endm': False, 'show_steps': True, 'date_label': 'Enddatum'},
+}
+
+
+def _get_monitor_payload(pmnr, now=None):
+    """Liest Rueckstand, aktuelle und naechste KW fuer eine Montagezelle (Vormontage nach Start, Endmontage nach Ende)."""
+    cfg = MONITOR_CONFIGS[pmnr]
     now = now or datetime.now()
     iso = now.isocalendar()
     current_key = (int(iso[0]), int(iso[1]))
     weeks = get_planning_weeks(now, before=0, after=1)
     date_max = datetime.fromisocalendar(*weeks[-1], 1) + timedelta(weeks=1)
 
-    records = get_emob_jobs(session.get('abteilung', 'M1'), None, date_max, durchlauf=True)
+    gruppe = session.get('abteilung', 'M1')
+    records = _monitor_cached(
+        ('emob_jobs', gruppe, date_max),
+        lambda: get_emob_jobs(gruppe, None, date_max, durchlauf=True),
+    )
     plan = build_emob_week_plan(
         records,
         AuftragInfo.query.all(),
@@ -945,9 +1096,17 @@ def _get_hak_monitor_payload(now=None):
         durchlauf=True,
     )
 
+    endmontage = []
+    if cfg['show_endm']:
+        lower_monday = datetime.fromisocalendar(*current_key, 1) - timedelta(weeks=8)
+        endmontage = _monitor_cached(
+            ('endmontage', lower_monday),
+            lambda: get_endmontage_entries(lower_monday),
+        )
+
     sections = []
     for week in plan:
-        block = next((item for item in week['blocks'] if item['pmnr'] == HAK_MONITOR_PMR), None)
+        block = next((item for item in week['blocks'] if item['pmnr'] == pmnr), None)
         jobs = block['jobs'] if block else []
         sections.append({
             'key': 'backlog' if week['is_backlog'] else f"{week['year']}-KW-{week['week']:02d}",
@@ -964,29 +1123,77 @@ def _get_hak_monitor_payload(now=None):
                 else round(_number(block['manufactured_quantity_sum']))
             ),
             'order_count': len(jobs),
-            'jobs': [_monitor_job(job) for job in jobs],
+            'jobs': [_monitor_job(job, endmontage) for job in jobs],
         })
 
     return {
-        'cell': HAK_MONITOR_PMR,
-        'cell_name': HAK_MONITOR_NAME,
+        'cell': pmnr,
+        'title': f"{cfg['title']} · {pmnr}",
+        'cell_name': cfg['cell_name'],
+        'show_endm': cfg['show_endm'],
+        'show_steps': cfg['show_steps'],
+        'date_label': cfg['date_label'],
+        'api_url': f'/api/{pmnr}',
+        'config': {'show_endm': cfg['show_endm'], 'show_steps': cfg['show_steps'], 'date_label': cfg['date_label']},
         'generated_at': now.strftime('%d.%m.%Y %H:%M:%S'),
         'refresh_seconds': HAK_MONITOR_REFRESH_SECONDS,
         'sections': sections,
     }
 
 
+def _monitor_shell(pmnr):
+    """Leere Seite ohne SQL-Abfrage: Die Daten laedt der Browser danach ueber die API."""
+    cfg = MONITOR_CONFIGS[pmnr]
+    return {
+        'cell': pmnr,
+        'title': f"{cfg['title']} · {pmnr}",
+        'cell_name': cfg['cell_name'],
+        'show_endm': cfg['show_endm'],
+        'show_steps': cfg['show_steps'],
+        'date_label': cfg['date_label'],
+        'api_url': f'/api/{pmnr}',
+        'config': {'show_endm': cfg['show_endm'], 'show_steps': cfg['show_steps'], 'date_label': cfg['date_label']},
+        'generated_at': '—',
+        'refresh_seconds': HAK_MONITOR_REFRESH_SECONDS,
+        'sections': [],
+        'loading': True,
+    }
+
+
+def _monitor_response(pmnr):
+    response = jsonify(_get_monitor_payload(pmnr, datetime.now()))
+    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return response
+
+
 @app.route('/2440-18', methods=['GET'])
 def kapa_emob_monitor_hak():
     """Schreibgeschuetzter Produktionsmonitor fuer die HAK-Zelle."""
-    now = datetime.now()
-    payload = _get_hak_monitor_payload(now)
-    return render_template('kapa_emob_monitor_hak.html', monitor=payload)
+    return render_template('kapa_emob_monitor.html', monitor=_monitor_shell('2440-18'))
+
+
+@app.route('/2440-17', methods=['GET'])
+def kapa_emob_monitor_anschlussmodul():
+    """Schreibgeschuetzter Produktionsmonitor fuer die Montage Anschlussmodul."""
+    return render_template('kapa_emob_monitor.html', monitor=_monitor_shell('2440-17'))
+
+
+@app.route('/2440-14', methods=['GET'])
+def kapa_emob_monitor_endmontage():
+    """Schreibgeschuetzter Produktionsmonitor fuer die Endmontage Linie."""
+    return render_template('kapa_emob_monitor.html', monitor=_monitor_shell('2440-14'))
 
 
 @app.route('/api/2440-18', methods=['GET'])
 def kapa_emob_monitor_hak_api():
-    """JSON-Endpunkt fuer die automatische Monitor-Aktualisierung."""
-    response = jsonify(_get_hak_monitor_payload(datetime.now()))
-    response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-    return response
+    return _monitor_response('2440-18')
+
+
+@app.route('/api/2440-17', methods=['GET'])
+def kapa_emob_monitor_anschlussmodul_api():
+    return _monitor_response('2440-17')
+
+
+@app.route('/api/2440-14', methods=['GET'])
+def kapa_emob_monitor_endmontage_api():
+    return _monitor_response('2440-14')

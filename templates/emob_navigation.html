@@ -14,18 +14,48 @@
       >
         PPS-Planer
       </a>
-      <a
-        class="emob-subnav__link{% if request.path == '/2440-18' %} is-active{% endif %}"
-        href="/2440-18"
-      >
-        Produktionsmonitore
-      </a>
+      <div class="emob-subnav__dropdown">
+        <button
+          type="button"
+          class="emob-subnav__link emob-subnav__trigger{% if request.path in ['/2440-18', '/2440-17', '/2440-14'] %} is-active{% endif %}"
+          aria-haspopup="true"
+          aria-expanded="false"
+          aria-controls="emob-monitor-menu"
+        >
+          Produktionsmonitore <span class="emob-subnav__caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="emob-subnav__menu" id="emob-monitor-menu" role="menu">
+          <a
+            role="menuitem"
+            class="{% if request.path == '/2440-18' %}is-active{% endif %}"
+            href="/2440-18"
+          >
+            Montage HAK (2440-18)
+          </a>
+          <a
+            role="menuitem"
+            class="{% if request.path == '/2440-17' %}is-active{% endif %}"
+            href="/2440-17"
+          >
+            Montage Anschlussmodul (2440-17)
+          </a>
+          <a
+            role="menuitem"
+            class="{% if request.path == '/2440-14' %}is-active{% endif %}"
+            href="/2440-14"
+          >
+            Endmontage Linie (2440-14)
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </nav>
 
 <style>
   .emob-subnav {
+    position: relative;
+    z-index: 40;
     width: 100%;
     border-top: 1px solid #31516b;
     border-bottom: 1px solid #071d31;
@@ -68,12 +98,16 @@
     align-items: center;
     min-height: 46px;
     padding: 0 15px;
+    border: 0;
     border-bottom: 3px solid transparent;
+    background: none;
     color: #fff;
+    font-family: inherit;
     font-size: .9rem;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color .15s ease, border-color .15s ease;
   }
 
@@ -94,11 +128,66 @@
     outline-offset: -3px;
   }
 
+  /* Dropdown Produktionsmonitore */
+  .emob-subnav__dropdown {
+    position: relative;
+    display: flex;
+  }
+
+  .emob-subnav__caret {
+    margin-left: 6px;
+    font-size: .75rem;
+    transition: transform .15s ease;
+  }
+
+  .emob-subnav__dropdown.is-open .emob-subnav__caret {
+    transform: rotate(180deg);
+  }
+
+  .emob-subnav__menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 50;
+    display: none;
+    flex-direction: column;
+    min-width: 270px;
+    padding: 4px 0;
+    border: 1px solid #31516b;
+    background: #0b2945;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+  }
+
+  .emob-subnav__dropdown:hover .emob-subnav__menu,
+  .emob-subnav__dropdown:focus-within .emob-subnav__menu,
+  .emob-subnav__dropdown.is-open .emob-subnav__menu {
+    display: flex;
+  }
+
+  .emob-subnav__menu a {
+    padding: 12px 16px;
+    border-left: 3px solid transparent;
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .emob-subnav__menu a:hover,
+  .emob-subnav__menu a:focus-visible {
+    background: #153f60;
+    outline: none;
+  }
+
+  .emob-subnav__menu a.is-active {
+    border-left-color: #e8b64f;
+    background: #1a60a1;
+  }
+
   @media (max-width: 900px) {
     .emob-subnav__inner {
-      align-items: stretch;
       display: block;
-      overflow-x: auto;
       padding: 8px 20px 10px;
     }
 
@@ -109,8 +198,8 @@
     }
 
     .emob-subnav__links {
+      flex-wrap: wrap;
       justify-content: flex-start;
-      min-width: max-content;
     }
 
     .emob-subnav__link {
@@ -118,5 +207,41 @@
       padding: 0 11px;
       font-size: .82rem;
     }
+
+    .emob-subnav__menu {
+      right: auto;
+      left: 0;
+    }
   }
 </style>
+
+<script>
+  (function () {
+    'use strict';
+    document.querySelectorAll('.emob-subnav__dropdown').forEach(function (dropdown) {
+      const trigger = dropdown.querySelector('.emob-subnav__trigger');
+      if (!trigger) return;
+
+      function setOpen(open) {
+        dropdown.classList.toggle('is-open', open);
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+
+      trigger.addEventListener('click', function (event) {
+        event.stopPropagation();
+        setOpen(!dropdown.classList.contains('is-open'));
+      });
+
+      document.addEventListener('click', function (event) {
+        if (!dropdown.contains(event.target)) setOpen(false);
+      });
+
+      dropdown.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          setOpen(false);
+          trigger.blur();
+        }
+      });
+    });
+  })();
+</script>

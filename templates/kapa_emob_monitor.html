@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GREIPL-MES | Produktionsmonitor HAK</title>
+  <title>GREIPL-MES | Produktionsmonitor {{ monitor.cell_name }}</title>
   <style>
     :root {
       --navy: #0b2945;
@@ -169,14 +169,33 @@
 
     tbody tr:hover td { background: #f8fbfd; }
 
-    .col-date { width: 9%; }
-    .col-order { width: 11%; }
-    .col-part { width: 10%; }
-    .col-description { width: 21%; }
-    .col-quantity { width: 9%; }
-    .col-project { width: 17%; }
-    .col-serial { width: 12%; }
-    .col-comment { width: 11%; }
+    .col-date { width: 8%; }
+    .col-order { width: 10%; }
+    .col-part { width: 9%; }
+    .col-description { width: 14%; }
+    .col-endm { width: 18%; }
+    .col-quantity { width: 8%; }
+    .col-project { width: 14%; }
+    .col-serial { width: 10%; }
+    .col-comment { width: 9%; }
+    .col-steps { width: 21%; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .step {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      min-width: 0; min-height: 34px; padding: 4px 6px;
+      border: 1px solid #c9d2dc; border-radius: 4px;
+      background: #eef1f4; color: #5b6673;
+      font-size: .85em; font-weight: 700; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .step::before { content: '\2610'; font-size: 1.15em; line-height: 1; flex: none; }
+    .step.done { border-color: #15803d; background: #dcfce7; color: #14532d; }
+    .step.done::before { content: '\2611'; }
 
     .order { white-space: nowrap; }
     .status { color: var(--muted); font-size: .8em; }
@@ -203,6 +222,58 @@
 
     .error-banner.visible { display: block; }
 
+    /* Ladebalken oben am Bildschirm */
+    .load-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 5px;
+      overflow: hidden;
+      background: rgba(26, 96, 161, .15);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+    }
+    .load-bar.is-active { opacity: 1; }
+    .load-bar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -40%;
+      width: 40%;
+      background: var(--blue);
+      animation: load-bar-slide 1.2s ease-in-out infinite;
+    }
+    @keyframes load-bar-slide {
+      0% { left: -40%; }
+      100% { left: 100%; }
+    }
+
+    .loading-message {
+      padding: 48px 24px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      font-size: clamp(1.1rem, 1.8vw, 1.6rem);
+      font-weight: 700;
+      text-align: center;
+    }
+    .loading-message.is-error { color: var(--red); border-color: var(--red); }
+
+    .refresh-hint {
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .refresh-hint[hidden] { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .load-bar::before { left: 0; width: 100%; animation: none; opacity: .6; }
+    }
+
     @media (max-width: 900px) {
       .monitor { padding: 16px 12px 28px; }
       .monitor-header { display: block; }
@@ -211,22 +282,27 @@
   </style>
 </head>
 <body>
+  <div id="load-bar" class="load-bar{% if monitor.loading %} is-active{% endif %}" role="progressbar" aria-label="Daten werden geladen" aria-hidden="{% if monitor.loading %}false{% else %}true{% endif %}"></div>
   <main class="monitor" aria-labelledby="monitor-title">
     <header class="monitor-header">
       <div>
         <p class="eyebrow">GREIPL-MES · Produktionsmonitor</p>
-        <h1 id="monitor-title">HAK · 2440-18</h1>
+        <h1 id="monitor-title">{{ monitor.title }}</h1>
         <p class="subtitle">Rückstand · aktuelle Woche · nächste Woche</p>
       </div>
       <div class="monitor-meta">
         <div>Datenstand: <strong id="generated-at">{{ monitor.generated_at }}</strong></div>
         <div>Nächste Aktualisierung: <strong id="countdown">--:--</strong></div>
-        <div id="connection-status" class="connection-status">Verbindung aktiv</div>
+        <div id="connection-status" class="connection-status">{% if monitor.loading %}Verbinde …{% else %}Verbindung aktiv{% endif %}</div>
+        <div id="refresh-hint" class="refresh-hint" hidden>Aktualisiere …</div>
       </div>
     </header>
 
     <div id="error-banner" class="error-banner" role="status"></div>
-    <section id="sections" class="sections" aria-live="polite">
+    <section id="sections" class="sections" aria-live="polite" aria-busy="{% if monitor.loading %}true{% else %}false{% endif %}">
+      {% if monitor.loading %}
+        <div class="loading-message">Daten werden geladen …</div>
+      {% endif %}
       {% for section in monitor.sections %}
         <article class="period{% if section.is_backlog %} backlog{% elif section.is_current %} current{% endif %}">
           <div class="period-heading">
@@ -244,41 +320,55 @@
                   <col class="col-order">
                   <col class="col-part">
                   <col class="col-description">
+                  {% if monitor.show_endm %}<col class="col-endm">{% endif %}
                   <col class="col-quantity">
                   <col class="col-project">
                   <col class="col-serial">
                   <col class="col-comment">
+                  {% if monitor.show_steps %}<col class="col-steps">{% endif %}
                 </colgroup>
                 <thead>
                   <tr>
-                    <th>Startdatum</th>
+                    <th>{{ monitor.date_label }}</th>
                     <th>FA / Status</th>
                     <th>GREIPL-Nr</th>
                     <th>Bezeichnung</th>
+                    {% if monitor.show_endm %}<th>Endmontage</th>{% endif %}
                     <th>Menge</th>
                     <th>Projekt</th>
                     <th>Seriennr.</th>
                     <th>Bemerkung</th>
+                    {% if monitor.show_steps %}<th>Arbeitsgänge</th>{% endif %}
                   </tr>
                 </thead>
                 <tbody>
                   {% for job in section.jobs %}
                     <tr>
-                      <td>{{ job.start }}</td>
+                      <td>{{ job.date }}</td>
                       <td class="order">{{ job.order }} <span class="status">/{{ job.status }}</span></td>
                       <td>{{ job.part }}</td>
                       <td title="{{ job.description }}">{{ job.description }}</td>
+                      {% if monitor.show_endm %}<td class="endm" title="{{ job.endm_description }}">{{ job.endm_part }}<br>{{ job.endm_description }}</td>{% endif %}
                       <td class="quantity">{% if job.quantity_done is not none %}{{ job.quantity_done }}{% else %}—{% endif %}/{{ job.quantity_total }} St.</td>
                       <td class="project-name">{{ job.project }}<br>{{ job.project_name }}</td>
                       <td>{{ job.serial }}</td>
                       <td class="comment" title="{{ job.comment }}">{{ job.comment }}</td>
+                      {% if monitor.show_steps %}
+                        <td>
+                          <div class="steps">
+                            {% for step in job.steps %}
+                              <span class="step{% if step.done %} done{% endif %}">{{ step.label }}</span>
+                            {% endfor %}
+                          </div>
+                        </td>
+                      {% endif %}
                     </tr>
                   {% endfor %}
                 </tbody>
               </table>
             </div>
           {% else %}
-            <div class="empty-message">Keine HAK-Aufträge in diesem Zeitraum.</div>
+            <div class="empty-message">Keine Aufträge in diesem Zeitraum.</div>
           {% endif %}
         </article>
       {% endfor %}
@@ -289,15 +379,32 @@
     (function () {
       'use strict';
 
-      const apiUrl = {{ url_for('kapa_emob_monitor_hak_api')|tojson }};
+      const monitorConfig = {{ monitor.config|tojson }};
+      const apiUrl = {{ monitor.api_url|tojson }};
       const refreshSeconds = {{ monitor.refresh_seconds|int }};
       const sectionsElement = document.querySelector('#sections');
       const generatedAtElement = document.querySelector('#generated-at');
       const countdownElement = document.querySelector('#countdown');
       const connectionElement = document.querySelector('#connection-status');
       const errorElement = document.querySelector('#error-banner');
-      let nextRefresh = Date.now() + refreshSeconds * 1000;
+      const loadBarElement = document.querySelector('#load-bar');
+      const refreshHintElement = document.querySelector('#refresh-hint');
+      const initialRetrySeconds = 30;
+      let hasData = {{ 'false' if monitor.loading else 'true' }};
+      let nextRefresh = hasData ? Date.now() + refreshSeconds * 1000 : Date.now();
       let loading = false;
+
+      function setLoading(active) {
+        if (!hasData) {
+          // Erstes Laden: Ladebalken oben.
+          loadBarElement.classList.toggle('is-active', active);
+          loadBarElement.setAttribute('aria-hidden', active ? 'false' : 'true');
+          sectionsElement.setAttribute('aria-busy', active ? 'true' : 'false');
+        } else {
+          // Automatische Aktualisierung: nur dezenter Hinweis, Tabelle bleibt sichtbar.
+          refreshHintElement.hidden = !active;
+        }
+      }
 
       function escapeHtml(value) {
         return String(value ?? '')
@@ -312,6 +419,12 @@
         return `${done == null ? '—' : done}/${total} St.`;
       }
 
+      function renderSteps(steps) {
+        return '<div class="steps">' + (steps || []).map(function (step) {
+          return `<span class="step${step.done ? ' done' : ''}">${escapeHtml(step.label)}</span>`;
+        }).join('') + '</div>';
+      }
+
       function renderSections(sections) {
         sectionsElement.innerHTML = sections.map(function (section) {
           const periodClass = section.is_backlog ? ' backlog' : (section.is_current ? ' current' : '');
@@ -320,26 +433,28 @@
             ? `<div class="table-wrap"><table>
                 <colgroup>
                   <col class="col-date"><col class="col-order"><col class="col-part"><col class="col-description">
-                  <col class="col-quantity"><col class="col-project"><col class="col-serial"><col class="col-comment">
+                  ${monitorConfig.show_endm ? '<col class="col-endm">' : ''}<col class="col-quantity"><col class="col-project"><col class="col-serial"><col class="col-comment">${monitorConfig.show_steps ? '<col class="col-steps">' : ''}
                 </colgroup>
                 <thead><tr>
-                  <th>Startdatum</th><th>FA / Status</th><th>GREIPL-Nr</th><th>Bezeichnung</th>
-                  <th>Menge</th><th>Projekt</th><th>Seriennr.</th><th>Bemerkung</th>
+                  <th>${monitorConfig.date_label}</th><th>FA / Status</th><th>GREIPL-Nr</th><th>Bezeichnung</th>${monitorConfig.show_endm ? '<th>Endmontage</th>' : ''}
+                  <th>Menge</th><th>Projekt</th><th>Seriennr.</th><th>Bemerkung</th>${monitorConfig.show_steps ? '<th>Arbeitsgänge</th>' : ''}
                 </tr></thead>
                 <tbody>${jobs.map(function (job) {
                   return `<tr>
-                    <td>${escapeHtml(job.start)}</td>
+                    <td>${escapeHtml(job.date)}</td>
                     <td class="order">${escapeHtml(job.order)} <span class="status">/${escapeHtml(job.status)}</span></td>
                     <td>${escapeHtml(job.part)}</td>
                     <td title="${escapeHtml(job.description)}">${escapeHtml(job.description)}</td>
+                    ${monitorConfig.show_endm ? `<td class="endm" title="${escapeHtml(job.endm_description)}">${escapeHtml(job.endm_part)}<br>${escapeHtml(job.endm_description)}</td>` : ''}
                     <td class="quantity">${quantity(job.quantity_done, job.quantity_total)}</td>
                     <td class="project-name">${escapeHtml(job.project)}<br>${escapeHtml(job.project_name)}</td>
                     <td>${escapeHtml(job.serial)}</td>
                     <td class="comment" title="${escapeHtml(job.comment)}">${escapeHtml(job.comment)}</td>
+                    ${monitorConfig.show_steps ? `<td>${renderSteps(job.steps)}</td>` : ''}
                   </tr>`;
                 }).join('')}</tbody>
               </table></div>`
-            : '<div class="empty-message">Keine HAK-Aufträge in diesem Zeitraum.</div>';
+            : '<div class="empty-message">Keine Aufträge in diesem Zeitraum.</div>';
 
           return `<article class="period${periodClass}">
             <div class="period-heading"><h2>${escapeHtml(section.label)} <small>${escapeHtml(section.date_range)}</small></h2></div>
@@ -360,13 +475,19 @@
       function setOffline(message) {
         connectionElement.textContent = 'Verbindung unterbrochen';
         connectionElement.classList.add('offline');
-        errorElement.textContent = message + ' Der letzte erfolgreiche Datenstand bleibt sichtbar.';
-        errorElement.classList.add('visible');
+        if (hasData) {
+          errorElement.textContent = message + ' Der letzte erfolgreiche Datenstand bleibt sichtbar.';
+          errorElement.classList.add('visible');
+        } else {
+          sectionsElement.innerHTML = '<div class="loading-message is-error">Daten konnten nicht geladen werden. '
+            + 'Neuer Versuch in ' + initialRetrySeconds + ' Sekunden.</div>';
+        }
       }
 
       async function refresh() {
         if (loading) return;
         loading = true;
+        setLoading(true);
         try {
           const response = await fetch(apiUrl + '?_=' + Date.now(), {
             cache: 'no-store',
@@ -377,10 +498,13 @@
           renderSections(data.sections || []);
           generatedAtElement.textContent = data.generated_at || 'unbekannt';
           nextRefresh = Date.now() + (Number(data.refresh_seconds) || refreshSeconds) * 1000;
+          setLoading(false);
+          hasData = true;
           setOnline();
         } catch (error) {
+          setLoading(false);
           setOffline('Aktualisierung fehlgeschlagen.');
-          nextRefresh = Date.now() + refreshSeconds * 1000;
+          nextRefresh = Date.now() + (hasData ? refreshSeconds : initialRetrySeconds) * 1000;
         } finally {
           loading = false;
         }
@@ -394,9 +518,10 @@
         if (seconds === 0) refresh();
       }
 
+      // Die Aktualisierung startet ausschliesslich ueber den Countdown,
+      // beim ersten Aufruf sofort (Countdown steht dann auf 00:00).
       setInterval(updateCountdown, 1000);
       updateCountdown();
-      setInterval(refresh, refreshSeconds * 1000);
     })();
   </script>
 </body>
